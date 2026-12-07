@@ -1,0 +1,79 @@
+<%- include("partials/header") %>
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>Shop Fresh &amp; Everyday Essentials</h1>
+    <p>Browse Seasoning, Provisions, Vegetables, and Drinks—filter by section or search for what you need.</p>
+  </div>
+
+  <form action="/" method="GET" class="search-bar">
+    <% if (selectedCategory && selectedCategory !== "All") { %>
+      <input type="hidden" name="category" value="<%= selectedCategory %>" />
+    <% } %>
+    <input
+      type="text"
+      name="q"
+      placeholder="Search seasoning, provisions, vegetables, drinks..."
+      value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+      aria-label="Search items"
+    />
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+</section>
+
+<% const storeCategories = ["All", "Seasoning", "Provisions", "Vegetables", "Drinks"]; %>
+<nav class="category-bar" aria-label="Shop Categories">
+  <% storeCategories.forEach((cat) => { %>
+    <a
+      href="/?category=<%= encodeURIComponent(cat) %><%= typeof searchQuery !== 'undefined' && searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>"
+      class="category-pill <%= ((!selectedCategory || selectedCategory === 'All') && cat === 'All') || selectedCategory === cat ? 'active' : '' %>"
+    >
+      <%= cat %>
+    </a>
+  <% }) %>
+</nav>
+
+<% if (!items || items.length === 0) { %>
+  <div class="empty-state">
+    <h2>No items found</h2>
+    <p>No products matched this category or search filter yet.</p>
+    <a href="/" class="btn btn-primary">Browse All Sections</a>
+  </div>
+<% } else { %>
+  <section class="food-grid">
+    <% items.forEach((item) => { %>
+      <article class="food-card">
+        <a href="/menu/<%= item.id %>" class="food-image-wrap">
+          <img
+            src="<%= item.image_url || '/images/placeholder.png' %>"
+            alt="<%= item.name %>"
+            loading="lazy"
+          />
+          <span class="category-tag"><%= item.category %></span>
+        </a>
+
+        <div class="food-body">
+          <div class="food-header">
+            <h3><a href="/menu/<%= item.id %>"><%= item.name %></a></h3>
+            <span class="price">$<%= Number(item.price).toFixed(2) %></span>
+          </div>
+
+          <p class="food-desc">
+            <%= item.description ? (item.description.length > 90 ? item.description.slice(0, 90) + "..." : item.description) : "Available now for delivery." %>
+          </p>
+
+          <div class="food-actions">
+            <a href="/menu/<%= item.id %>" class="btn btn-outline">Details</a>
+            <form action="/cart/add" method="POST" class="inline-form">
+              <input type="hidden" name="foodItemId" value="<%= item.id %>" />
+              <input type="hidden" name="quantity" value="1" />
+              <button type="submit" class="btn btn-primary">Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+
+<%- include("partials/footer") %>

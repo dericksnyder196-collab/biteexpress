@@ -1,0 +1,83 @@
+<%- include("../partials/header") %>
+
+<h1>Your Cart</h1>
+
+<% if (typeof error !== "undefined" && error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<% if (cartItems.length === 0) { %>
+  <div class="empty-state">
+    <h2>Your cart is empty</h2>
+    <p>Explore the BiteExpress menu and add some meals to get started.</p>
+    <a href="/" class="btn btn-primary">Browse Menu</a>
+  </div>
+<% } else { %>
+  <div class="cart-layout">
+    <div class="cart-items">
+      <% cartItems.forEach((item) => { %>
+        <div class="cart-row">
+          <img src="<%= item.imageUrl %>" alt="<%= item.name %>" class="cart-thumb" />
+
+          <div class="cart-meta">
+            <h3><%= item.name %></h3>
+            <p class="muted">$<%= Number(item.price).toFixed(2) %> each</p>
+          </div>
+
+          <form action="/cart/update" method="POST" class="qty-form">
+            <input type="hidden" name="foodItemId" value="<%= item.foodItemId %>" />
+            <input
+              type="number"
+              name="quantity"
+              value="<%= item.quantity %>"
+              min="1"
+              max="50"
+              aria-label="Quantity for <%= item.name %>"
+            />
+            <button type="submit" class="btn btn-outline btn-sm">Update</button>
+          </form>
+
+          <div class="cart-line-total">
+            $<%= Number(item.lineTotal).toFixed(2) %>
+          </div>
+
+          <form action="/cart/remove" method="POST">
+            <input type="hidden" name="foodItemId" value="<%= item.foodItemId %>" />
+            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+
+    <aside class="checkout-box">
+      <h2>Order Summary</h2>
+      <div class="summary-line">
+        <span>Subtotal</span>
+        <strong>$<%= Number(subtotal).toFixed(2) %></strong>
+      </div>
+
+      <% if (currentUser) { %>
+        <form action="/orders/checkout" method="POST" class="stack-form">
+          <div class="form-group">
+            <label for="deliveryAddress">Delivery Address</label>
+            <textarea
+              id="deliveryAddress"
+              name="deliveryAddress"
+              rows="3"
+              minlength="5"
+              maxlength="300"
+              placeholder="Street, building, apartment, or landmark..."
+              required
+            ></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Place Order</button>
+        </form>
+      <% } else { %>
+        <p class="muted">Please sign in to complete your checkout.</p>
+        <a href="/auth/login" class="btn btn-primary btn-block">Sign In to Checkout</a>
+      <% } %>
+    </aside>
+  </div>
+<% } %>
+
+<%- include("../partials/footer") %>

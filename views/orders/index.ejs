@@ -1,0 +1,60 @@
+<%- include("../partials/header") %>
+
+<div class="admin-header">
+  <div>
+    <h1>My Dashboard &amp; Orders</h1>
+    <p class="muted">
+      Welcome back<% if (currentUser && currentUser.name) { %>, <strong><%= currentUser.name %></strong><% } %>. Track your orders or jump straight into a shopping section.
+    </p>
+  </div>
+  <div class="table-actions">
+    <a href="/" class="btn btn-outline">Browse Store</a>
+    <a href="/cart" class="btn btn-primary">Cart (<%= cartCount || 0 %>)</a>
+  </div>
+</div>
+
+<nav class="category-bar" aria-label="Quick Shop Categories">
+  <a href="/?category=Seasoning" class="category-pill">Seasoning</a>
+  <a href="/?category=Provisions" class="category-pill">Provisions</a>
+  <a href="/?category=Vegetables" class="category-pill">Vegetables</a>
+  <a href="/?category=Drinks" class="category-pill">Drinks</a>
+</nav>
+
+<% if (!orders || orders.length === 0) { %>
+  <div class="empty-state">
+    <h2>No orders yet</h2>
+    <p>Pick items from Seasoning, Provisions, Vegetables, or Drinks to place your first order.</p>
+    <a href="/" class="btn btn-primary">Start Shopping</a>
+  </div>
+<% } else { %>
+  <div class="orders-list">
+    <% orders.forEach((order) => { %>
+      <article class="order-card">
+        <div class="order-top">
+          <div>
+            <strong>Order #<%= order.id %></strong>
+            <span class="muted small"> &bull; <%= order.delivery_address %></span>
+          </div>
+          <span class="status-badge status-<%= order.status %>">
+            <%= String(order.status).replace(/_/g, " ") %>
+          </span>
+        </div>
+
+        <ul class="order-item-list">
+          <% (order.items || []).forEach((item) => { %>
+            <li>
+              <span><%= item.quantity %> &times; <%= item.name %></span>
+              <span>$<%= (Number(item.price) * Number(item.quantity)).toFixed(2) %></span>
+            </li>
+          <% }) %>
+        </ul>
+
+        <div class="order-total">
+          Total: <strong>$<%= Number(order.total_amount).toFixed(2) %></strong>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include("../partials/footer") %>

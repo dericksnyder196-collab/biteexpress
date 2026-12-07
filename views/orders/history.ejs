@@ -1,0 +1,48 @@
+<%- include("../partials/header") %>
+
+<h1>My Orders</h1>
+
+<% if (orderPlaced) { %>
+  <div class="alert alert-success">Order placed successfully! The kitchen has received your order.</div>
+<% } %>
+
+<% if (orders.length === 0) { %>
+  <div class="empty-state">
+    <h2>No orders yet</h2>
+    <p>Once you place an order, you can track its preparation and delivery status here.</p>
+    <a href="/" class="btn btn-primary">Order Now</a>
+  </div>
+<% } else { %>
+  <div class="orders-list">
+    <% orders.forEach((order) => { %>
+      <article class="order-card">
+        <div class="order-top">
+          <div>
+            <strong>Order #<%= order.id %></strong>
+            <span class="muted"> &bull; <%= new Date(order.created_at).toLocaleString() %></span>
+          </div>
+          <span class="status-badge status-<%= order.status %>">
+            <%= order.status.replace(/_/g, " ") %>
+          </span>
+        </div>
+
+        <p class="muted"><strong>Delivery Address:</strong> <%= order.delivery_address %></p>
+
+        <ul class="order-item-list">
+          <% order.items.forEach((item) => { %>
+            <li>
+              <span><%= item.quantity %> &times; <%= item.name %></span>
+              <span>$<%= (Number(item.unit_price) * Number(item.quantity)).toFixed(2) %></span>
+            </li>
+          <% }) %>
+        </ul>
+
+        <div class="order-total">
+          Total Paid: <strong>$<%= Number(order.total_amount).toFixed(2) %></strong>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include("../partials/footer") %>

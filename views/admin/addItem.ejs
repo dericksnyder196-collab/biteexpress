@@ -1,0 +1,97 @@
+<%- include("../partials/header") %>
+
+<div class="gemini-shell" id="adminShell">
+  <%- include("../partials/adminSidebar") %>
+
+  <div class="gemini-main">
+    <section class="auth-card wide-card">
+      <h1>Add New Good</h1>
+      <p class="muted">Upload a photo to Cloudinary, set the price, and assign it to one of the four categories.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="/admin/items/new" method="POST" enctype="multipart/form-data" class="stack-form">
+        <div class="form-group">
+          <label for="name">Item Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value="<%= formData.name %>"
+            maxlength="120"
+            placeholder="e.g. Fresh Green Bell Peppers or Pilau Spice Mix"
+            required
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price (USD)</label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              step="0.01"
+              min="0"
+              value="<%= formData.price %>"
+              placeholder="12.50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+              <% categories.forEach((cat) => { %>
+                <option value="<%= cat %>" <%= formData.category === cat ? "selected" : "" %>>
+                  <%= cat %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            name="description"
+            rows="3"
+            maxlength="1000"
+            placeholder="Details, weight/size, freshness notes..."
+          ><%= formData.description %></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="image">Item Photo (JPEG, PNG, WEBP, GIF &bull; Max 5 MB)</label>
+          <input
+            type="file"
+            id="image"
+            name="image"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            required
+          />
+          <div id="imagePreviewContainer" class="image-preview hidden">
+            <img id="imagePreview" src="" alt="Selected item preview" />
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input
+            type="checkbox"
+            id="is_available"
+            name="is_available"
+            <%= formData.isAvailable ? "checked" : "" %>
+          />
+          <label for="is_available">Available for immediate ordering</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Publish Item to Store</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>

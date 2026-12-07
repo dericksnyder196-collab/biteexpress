@@ -1,0 +1,172 @@
+<%- include("../partials/header") %>
+
+<div class="gemini-shell" id="adminShell">
+  <%- include("../partials/adminSidebar") %>
+
+  <div class="gemini-main">
+    <div class="admin-header">
+      <div>
+        <h1><%= activeCategory ? `${activeCategory} Management` : "Admin Dashboard" %></h1>
+        <p class="muted">
+          <%= activeCategory
+            ? `Manage prices, photos, and availability strictly for ${activeCategory}.`
+            : "Manage all goods, Cloudinary photos, prices, and incoming customer orders."
+          %>
+        </p>
+      </div>
+      <a
+        href="/admin/items/new<%= activeCategory ? '?category=' + encodeURIComponent(activeCategory) : '' %>"
+        class="btn btn-primary"
+      >
+        + Add <%= activeCategory || "New Good" %>
+      </a>
+    </div>
+
+    <section class="admin-section">
+      <h2><%= activeCategory || "All" %> Items (<%= items.length %>)</h2>
+      <% if (items.length === 0) { %>
+        <p class="muted">
+          No items in <%= activeCategory || "the store" %> yet. Click "+ Add <%= activeCategory || "New Good" %>" to upload one.
+        </p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Change Photo</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% items.forEach((item) => { %>
+                <tr>
+                  <td>
+                    <img src="<%= item.image_url %>" alt="<%= item.name %>" class="table-thumb" />
+                  </td>
+                  <td>
+                    <strong><%= item.name %></strong>
+                    <div class="muted small"><%= item.description %></div>
+                  </td>
+                  <td><span class="cat-tag"><%= item.category %></span></td>
+                  <td>
+                    <form action="/admin/items/<%= item.id %>/price" method="POST" class="inline-price-form">
+                      <input
+                        type="number"
+                        name="price"
+                        step="0.01"
+                        min="0"
+                        value="<%= Number(item.price).toFixed(2) %>"
+                        class="price-input"
+                        aria-label="Price for <%= item.name %>"
+                        required
+                      />
+                      <button type="submit" class="btn btn-primary btn-sm">Save Price</button>
+                    </form>
+                  </td>
+                  <td>
+                    <form
+                      action="/admin/items/<%= item.id %>/image"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      class="inline-photo-form"
+                    >
+                      <input
+                        type="file"
+                        name="image"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        class="file-input-sm"
+                        aria-label="New photo for <%= item.name %>"
+                        required
+                      />
+                      <button type="submit" class="btn btn-outline btn-sm">Upload</button>
+                    </form>
+                  </td>
+                  <td>
+                    <span class="status-badge <%= item.is_available ? 'status-delivered' : 'status-cancelled' %>">
+                      <%= item.is_available ? "Available" : "Hidden" %>
+                    </span>
+                  </td>
+                  <td class="table-actions">
+                    <form action="/admin/items/<%= item.id %>/toggle" method="POST" class="inline-form">
+                      <button type="submit" class="btn btn-outline btn-sm">
+                        <%= item.is_available ? "Hide" : "Show" %>
+                      </button>
+                    </form>
+                    <form
+                      action="/admin/items/<%= item.id %>/delete"
+                      method="POST"
+                      class="inline-form js-confirm-delete"
+                    >
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (!activeCategory) { %>
+      <section class="admin-section">
+        <h2>Customer Orders (<%= orders.length %>)</h2>
+        <% if (orders.length === 0) { %>
+          <p class="muted">No orders placed yet.</p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Address</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% orders.forEach((order) => { %>
+                  <tr>
+                    <td>#<%= order.id %></td>
+                    <td>
+                      <strong><%= order.customer_name %></strong>
+                      <div class="muted small"><%= order.customer_email %></div>
+                    </td>
+                    <td>
+                      <% order.items.forEach((i) => { %>
+                        <div><%= i.quantity %> &times; <%= i.name %></div>
+                      <% }) %>
+                    </td>
+                    <td><strong>$<%= Number(order.total_amount).toFixed(2) %></strong></td>
+                    <td class="small"><%= order.delivery_address %></td>
+                    <td>
+                      <form action="/admin/orders/<%= order.id %>/status" method="POST" class="status-form">
+                        <select name="status" aria-label="Order status">
+                          <% allowedStatuses.forEach((st) => { %>
+                            <option value="<%= st %>" <%= order.status === st ? "selected" : "" %>>
+                              <%= st.replace(/_/g, " ") %>
+                            </option>
+                          <% }) %>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>

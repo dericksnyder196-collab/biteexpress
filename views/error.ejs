@@ -1,0 +1,9 @@
+<%- include("./partials/header") %>
+
+<section class="empty-state">
+  <h1>Error <%= typeof statusCode !== "undefined" ? statusCode : 500 %></h1>
+  <p><%= message %></p>
+  <a href="/" class="btn btn-primary">Return to Menu</a>
+</section>
+
+<%- include("./partials/footer") %>

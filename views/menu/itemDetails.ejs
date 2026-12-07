@@ -1,0 +1,33 @@
+<%- include("../partials/header") %>
+
+<div class="breadcrumb">
+  <a href="/">&larr; Back to Menu</a>
+</div>
+
+<section class="item-detail-card">
+  <div class="item-detail-image">
+    <img src="<%= item.image_url || '/images/placeholder.png' %>" alt="<%= item.name %>" />
+  </div>
+
+  <div class="item-detail-info">
+    <span class="category-tag-static"><%= item.category %></span>
+    <h1><%= item.name %></h1>
+    <p class="detail-price">$<%= Number(item.price).toFixed(2) %></p>
+    <p class="detail-desc">
+      <%= item.description || "Prepared fresh by the BiteExpress kitchen upon order." %>
+    </p>
+
+    <% if (item.is_available) { %>
+      <form action="/cart/add" method="POST" class="add-detail-form">
+        <input type="hidden" name="foodItemId" value="<%= item.id %>" />
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" value="1" min="1" max="50" required />
+        <button type="submit" class="btn btn-primary">Add to Cart</button>
+      </form>
+    <% } else { %>
+      <p class="alert alert-error">Currently out of stock.</p>
+    <% } %>
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

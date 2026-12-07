@@ -1,0 +1,53 @@
+<aside class="gemini-sidebar" aria-label="Admin Navigation">
+  <div class="gemini-sidebar-top">
+    <div class="gemini-brand-row">
+      <span class="brand nav-text">Bite<span class="brand-accent">Express</span></span>
+      <button
+        type="button"
+        id="toggleSidebarBtn"
+        class="sidebar-toggle-btn"
+        aria-label="Toggle sidebar"
+        title="Toggle sidebar"
+      >
+        &#9776;
+      </button>
+    </div>
+    <span class="gemini-rail-label">Admin &amp; Categories</span>
+  </div>
+
+  <nav class="gemini-nav-list">
+    <a
+      href="/admin/dashboard"
+      class="gemini-nav-item <%= activeAdminTab === 'dashboard' ? 'active' : '' %>"
+    >
+      <span class="nav-text">All Items &amp; Orders</span>
+    </a>
+    <a
+      href="/admin/items/new"
+      class="gemini-nav-item <%= activeAdminTab === 'add' ? 'active' : '' %>"
+    >
+      <span class="nav-text">+ Add Good</span>
+    </a>
+
+    <div class="gemini-nav-divider nav-text">Manage Category</div>
+
+    <% const adminCats = ["Seasoning", "Provisions", "Vegetables", "Drinks"]; %>
+    <% adminCats.forEach((cat) => { %>
+      <a
+        href="/admin/dashboard?category=<%= encodeURIComponent(cat) %>"
+        class="gemini-nav-item <%= activeCategory === cat ? 'active' : '' %>"
+      >
+        <span class="nav-text"><%= cat %></span>
+      </a>
+    <% }) %>
+
+    <div class="gemini-nav-divider nav-text">Storefront</div>
+
+    <a href="/" class="gemini-nav-item">
+      <span class="nav-text">Customer Menu</span>
+    </a>
+    <a href="/auth/logout" class="gemini-nav-item">
+      <span class="nav-text">Logout</span>
+    </a>
+  </nav>
+</aside>

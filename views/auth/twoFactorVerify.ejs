@@ -1,0 +1,30 @@
+<%- include("../partials/header") %>
+
+<section class="auth-card">
+  <h1>Two-Factor Verification</h1>
+  <p class="muted">Open <strong>Google Authenticator</strong> and enter your current 6-digit code for BiteExpress.</p>
+
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <form action="/auth/2fa/verify" method="POST" class="stack-form">
+    <div class="form-group">
+      <label for="token">6-Digit Code</label>
+      <input
+        type="text"
+        id="token"
+        name="token"
+        inputmode="numeric"
+        pattern="[0-9 ]{6,8}"
+        maxlength="8"
+        placeholder="123456"
+        autocomplete="one-time-code"
+        required
+      />
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Verify Code</button>
+  </form>
+</section>
+
+<%- include("../partials/footer") %>
