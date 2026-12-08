@@ -31,22 +31,28 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
-});
-document.addEventListener("DOMContentLoaded", () => {
+
+  // Admin mobile Gemini-style dropdown toggle
   const sidebar = document.getElementById("adminSidebar");
-  const toggleBtn = document.getElementById("adminMenuToggle");
-  const drawer = document.getElementById("adminNavDrawer");
+  const toggleBtn = document.getElementById("geminiMobileTrigger");
+  const drawer = document.getElementById("geminiNavDrawer");
+  const arrow = document.getElementById("geminiPillArrow");
 
   if (!sidebar || !toggleBtn || !drawer) return;
 
   const setOpen = (open) => {
-    sidebar.classList.toggle("is-open", open);
+    sidebar.classList.toggle("is-mobile-open", open);
+    drawer.classList.toggle("is-open", open);
     toggleBtn.setAttribute("aria-expanded", String(open));
+    if (arrow) {
+      arrow.style.transform = open ? "rotate(180deg)" : "";
+    }
   };
 
   toggleBtn.addEventListener("click", (e) => {
+    e.preventDefault();
     e.stopPropagation();
-    const isOpen = sidebar.classList.contains("is-open");
+    const isOpen = drawer.classList.contains("is-open");
     setOpen(!isOpen);
   });
 
@@ -58,5 +64,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   drawer.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => setOpen(false));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      setOpen(false);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 860) {
+      setOpen(false);
+    }
   });
 });
