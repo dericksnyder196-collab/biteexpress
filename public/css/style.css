@@ -426,6 +426,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  min-width: 0;
 }
 
 .checkbox-group {
@@ -447,6 +448,9 @@ select {
   color: var(--text);
   font-size: 0.95rem;
   font-family: inherit;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 input:focus,
@@ -1201,5 +1205,16 @@ body.auth-body {
     width: 100%;
     max-width: 100%;
     padding: 1.25rem 1rem 3.5rem;
+  }
+
+  .auth-card.wide-card {
+    margin: 0.75rem auto;
+    padding: 1.35rem 1rem;
+    width: 100%;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
   }
 }

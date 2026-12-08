@@ -6,7 +6,7 @@
   <div class="gemini-main">
     <section class="auth-card wide-card">
       <h1>Add New Good</h1>
-      <p class="muted">Upload a photo to Cloudinary, set the price, and assign it to one of the four categories.</p>
+      <p class="muted">Upload a photo to Cloudinary, set the price in RWF, and assign it to one of the four categories.</p>
 
       <% if (error) { %>
         <div class="alert alert-error"><%= error %></div>
@@ -28,15 +28,15 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label for="price">Price (USD)</label>
+            <label for="price">Price (RWF)</label>
             <input
               type="number"
               id="price"
               name="price"
-              step="0.01"
+              step="1"
               min="0"
               value="<%= formData.price %>"
-              placeholder="12.50"
+              placeholder="1500"
               required
             />
           </div>
