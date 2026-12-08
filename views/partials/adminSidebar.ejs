@@ -1,104 +1,28 @@
-<%
-  const currentCategory = typeof activeCategory !== "undefined" ? activeCategory : null;
-  const currentTab = typeof activeAdminTab !== "undefined" ? activeAdminTab : null;
-  const dropdownLabel = currentCategory
-    ? currentCategory
-    : currentTab === "add"
-      ? "+ Add Good"
-      : "All Items & Orders";
-%>
-
-<aside class="gemini-sidebar" id="adminSidebar" aria-label="Admin Navigation">
-  <div class="gemini-sidebar-top">
-    <div class="gemini-brand-row">
-      <a href="/admin/dashboard" class="brand nav-text">Bite<span class="brand-accent">Express</span></a>
-
-      <div class="gemini-sidebar-controls">
-        <button
-          type="button"
-          id="adminSidebarDropdownBtn"
-          class="admin-mobile-dropdown-btn"
-          aria-expanded="false"
-          aria-controls="adminSidebarDropdownMenu"
-        >
-          <span><%= dropdownLabel %></span>
-          <svg class="admin-mobile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          id="toggleSidebarBtn"
-          class="sidebar-toggle-btn"
-          aria-label="Toggle sidebar"
-          title="Toggle sidebar"
-        >
-          &#9776;
-        </button>
-      </div>
-    </div>
-    <span class="gemini-rail-label">Admin &amp; Categories</span>
-  </div>
-
-  <nav class="gemini-nav-list" id="adminSidebarDropdownMenu">
-    <a
-      href="/admin/dashboard"
-      class="gemini-nav-item <%= (!currentCategory && currentTab !== 'add') ? 'active' : '' %>"
-    >
-      <span class="nav-text">All Items &amp; Orders</span>
-    </a>
-    <a
-      href="/admin/items/new"
-      class="gemini-nav-item <%= currentTab === 'add' ? 'active' : '' %>"
-    >
-      <span class="nav-text">+ Add Good</span>
-    </a>
-
-    <div class="gemini-nav-divider nav-text">Manage Category</div>
-
-    <% const adminCats = ["Seasoning", "Provisions", "Vegetables", "Drinks"]; %>
-    <% adminCats.forEach((cat) => { %>
-      <a
-        href="/admin/dashboard?category=<%= encodeURIComponent(cat) %>"
-        class="gemini-nav-item <%= currentCategory === cat ? 'active' : '' %>"
-      >
-        <span class="nav-text"><%= cat %></span>
-      </a>
-    <% }) %>
-
-    <div class="gemini-nav-divider nav-text">Storefront</div>
-
-    <a href="/" class="gemini-nav-item">
-      <span class="nav-text">Customer Menu</span>
-    </a>
-    <a href="/auth/logout" class="gemini-nav-item">
-      <span class="nav-text">Logout</span>
-    </a>
-  </nav>
-</aside>
-
 <script>
   (function () {
     const btn = document.getElementById("adminSidebarDropdownBtn");
     const menu = document.getElementById("adminSidebarDropdownMenu");
     if (!btn || !menu) return;
 
-    function setOpen(open) {
+    function setMenuOpen(open) {
       menu.classList.toggle("is-open", open);
+      menu.style.display = open ? "flex" : "";
+      menu.style.flexDirection = open ? "column" : "";
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
 
-    btn.addEventListener("click", function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      const isOpen = menu.classList.contains("is-open");
-      setOpen(!isOpen);
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const currentlyOpen =
+        menu.classList.contains("is-open") ||
+        window.getComputedStyle(menu).display === "flex";
+      setMenuOpen(!currentlyOpen);
     });
 
-    document.addEventListener("click", function (event) {
-      if (!menu.contains(event.target) && !btn.contains(event.target)) {
-        setOpen(false);
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        setMenuOpen(false);
       }
     });
   })();
