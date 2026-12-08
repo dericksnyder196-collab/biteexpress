@@ -1286,3 +1286,28 @@ body.auth-body {
     padding: 1.25rem 1rem 3.5rem;
   }
 }
+@media (max-width: 860px) {
+  body,
+  .main-content,
+  .admin-full-main,
+  .gemini-shell,
+  .gemini-main {
+    overflow: visible;
+  }
+
+  .gemini-sidebar.is-mobile-open .gemini-nav-list,
+  .gemini-nav-list.is-open {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .gemini-mobile-backdrop.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
