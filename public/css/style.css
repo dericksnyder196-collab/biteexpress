@@ -1067,3 +1067,119 @@ body.auth-body {
     font-size: 0.8rem;
   }
 }
+.admin-mobile-topbar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .gemini-shell .admin-sidebar {
+    display: none;
+  }
+
+  .gemini-shell .gemini-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 0 1rem 4rem !important;
+  }
+
+  .admin-mobile-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    display: block;
+    margin: 0 -1rem 1.25rem;
+    padding: 0.7rem 1rem;
+    background: rgba(15, 17, 21, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-mobile-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .admin-mobile-brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .admin-mobile-dropdown-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .admin-mobile-dropdown-btn[aria-expanded="true"] .admin-chevron {
+    transform: rotate(180deg);
+  }
+
+  .admin-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .admin-mobile-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 1rem;
+    right: 1rem;
+    padding: 0.5rem;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  .admin-mobile-dropdown-menu.is-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .admin-dropdown-section-label {
+    padding: 0.45rem 0.75rem 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .admin-dropdown-item {
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .admin-dropdown-item:hover,
+  .admin-dropdown-item.is-active {
+    background: var(--surface-alt, rgba(255, 255, 255, 0.08));
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .admin-dropdown-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.35rem 0;
+  }
+
+  .admin-dropdown-item.is-danger {
+    color: #f87171;
+  }
+}

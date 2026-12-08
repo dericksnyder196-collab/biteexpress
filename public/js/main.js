@@ -32,3 +32,31 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+document.addEventListener("DOMContentLoaded", () => {
+  const sidebar = document.getElementById("adminSidebar");
+  const toggleBtn = document.getElementById("adminMenuToggle");
+  const drawer = document.getElementById("adminNavDrawer");
+
+  if (!sidebar || !toggleBtn || !drawer) return;
+
+  const setOpen = (open) => {
+    sidebar.classList.toggle("is-open", open);
+    toggleBtn.setAttribute("aria-expanded", String(open));
+  };
+
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = sidebar.classList.contains("is-open");
+    setOpen(!isOpen);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!sidebar.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+
+  drawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setOpen(false));
+  });
+});
