@@ -8,15 +8,19 @@
   <div class="gemini-sidebar-top">
     <div class="gemini-brand-row">
       <span class="brand nav-text">Bite<span class="brand-accent">Express</span></span>
-      <button
-        type="button"
-        id="toggleSidebarBtn"
-        class="sidebar-toggle-btn"
-        aria-label="Toggle sidebar"
-        title="Toggle sidebar"
-      >
-        &#9776;
-      </button>
+
+      <div class="gemini-sidebar-controls">
+        <a href="/auth/logout" class="admin-mobile-top-logout">Logout</a>
+        <button
+          type="button"
+          id="toggleSidebarBtn"
+          class="sidebar-toggle-btn"
+          aria-label="Toggle sidebar"
+          title="Toggle sidebar"
+        >
+          &#9776;
+        </button>
+      </div>
     </div>
     <span class="gemini-rail-label">Admin &amp; Categories</span>
   </div>
@@ -78,5 +82,8 @@
     class="admin-dock-pill admin-dock-add"
   >
     + Add
+  </a>
+  <a href="/auth/logout" class="admin-dock-pill admin-dock-logout">
+    Logout
   </a>
 </nav>
