@@ -881,7 +881,9 @@ body.auth-body {
 }
 
 .admin-mobile-dropdown-btn,
-.admin-mobile-topbar {
+.admin-mobile-topbar,
+.admin-mobile-add-btn,
+.admin-mobile-cat-bar {
   display: none;
 }
 
@@ -1062,7 +1064,7 @@ body.auth-body {
   }
 }
 
-/* Mobile Gemini-Style Collapsible Dropdown for Admin Sidebar */
+/* Mobile Category Management Nav Bar */
 @media (max-width: 860px) {
   .gemini-shell {
     display: block;
@@ -1078,7 +1080,7 @@ body.auth-body {
     min-width: 100%;
     height: auto;
     z-index: 300;
-    padding: 0.7rem 1rem;
+    padding: 0.65rem 0.9rem;
     margin: 0;
     background: rgba(15, 17, 21, 0.96);
     backdrop-filter: blur(12px);
@@ -1089,60 +1091,62 @@ body.auth-body {
   }
 
   .gemini-sidebar-top {
+    gap: 0.55rem;
     margin-bottom: 0;
     padding-bottom: 0;
     border-bottom: none;
   }
 
+  .gemini-sidebar .gemini-nav-list,
   .gemini-sidebar .sidebar-toggle-btn,
-  .gemini-sidebar .gemini-rail-label,
-  .admin-mobile-topbar {
+  .gemini-sidebar .gemini-rail-label {
     display: none;
   }
 
-  .gemini-sidebar .nav-text {
-    display: inline;
-  }
-
-  .admin-mobile-dropdown-btn {
+  .admin-mobile-add-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.45rem 0.9rem;
+    padding: 0.35rem 0.75rem;
     border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface-alt);
-    color: var(--text);
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
-  .admin-mobile-dropdown-btn[aria-expanded="true"] .admin-mobile-chevron {
-    display: inline-block;
-    transform: rotate(180deg);
+  .admin-mobile-cat-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.15rem;
   }
 
-  .gemini-sidebar .gemini-nav-list {
+  .admin-mobile-cat-bar::-webkit-scrollbar {
     display: none;
-    position: absolute;
-    top: calc(100% + 0.45rem);
-    left: 0.85rem;
-    right: 0.85rem;
-    padding: 0.6rem;
-    border-radius: 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-    max-height: 75vh;
-    overflow-y: auto;
-    z-index: 310;
   }
 
-  .gemini-sidebar .gemini-nav-list.is-open {
-    display: flex !important;
-    flex-direction: column;
-    gap: 0.25rem;
+  .admin-mobile-cat-link {
+    padding: 0.36rem 0.78rem;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .admin-mobile-cat-link.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .admin-mobile-logout {
+    color: #fca5a5;
   }
 
   .gemini-main,
@@ -1150,6 +1154,6 @@ body.auth-body {
     margin-left: 0;
     width: 100%;
     max-width: 100%;
-    padding: 1.15rem 1rem 4.5rem;
+    padding: 1rem 1rem 4.5rem;
   }
 }
