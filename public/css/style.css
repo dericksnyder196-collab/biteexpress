@@ -1062,7 +1062,7 @@ body.auth-body {
   }
 }
 
-/* Single Clean Mobile Dropdown Bar for Admin Sidebar */
+/* Mobile Gemini-Style Collapsible Dropdown for Admin Sidebar */
 @media (max-width: 860px) {
   .gemini-shell {
     display: block;
@@ -1140,7 +1140,7 @@ body.auth-body {
   }
 
   .gemini-sidebar .gemini-nav-list.is-open {
-    display: flex;
+    display: flex !important;
     flex-direction: column;
     gap: 0.25rem;
   }
