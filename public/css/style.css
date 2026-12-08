@@ -857,6 +857,13 @@ body.auth-body {
   gap: 0.5rem;
 }
 
+.gemini-mobile-left-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
 .gemini-sidebar-controls {
   display: inline-flex;
   align-items: center;
@@ -1070,17 +1077,22 @@ body.auth-body {
   }
 }
 
-/* Mobile-only drawer elements hidden on desktop */
+/* Mobile-only elements hidden on desktop */
 .gemini-mobile-pill,
-.gemini-mobile-backdrop,
-.gemini-item-sub,
-.gemini-check,
-.gemini-nav-section-title {
+.gemini-pill-arrow {
   display: none;
 }
 
-/* Gemini-Style Mobile Admin Header & Slide-Down Sheet (<= 860px) */
+/* Gemini-Style Mobile Admin Header & Dropdown (<= 860px) */
 @media (max-width: 860px) {
+  body,
+  .main-content,
+  .admin-full-main,
+  .gemini-shell,
+  .gemini-main {
+    overflow: visible;
+  }
+
   .gemini-shell {
     display: block;
   }
@@ -1095,7 +1107,7 @@ body.auth-body {
     height: auto;
     z-index: 500;
     padding: calc(0.65rem + env(safe-area-inset-top)) 1rem 0.65rem;
-    background: rgba(15, 17, 23, 0.92);
+    background: rgba(15, 17, 23, 0.94);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-right: none;
@@ -1107,8 +1119,9 @@ body.auth-body {
     width: 100%;
   }
 
-  .gemini-shell.collapsed .nav-text {
-    display: inline;
+  .gemini-shell.collapsed .nav-text,
+  .gemini-shell.collapsed .gemini-nav-divider {
+    display: block;
   }
 
   .gemini-sidebar-top {
@@ -1117,11 +1130,8 @@ body.auth-body {
     border-bottom: none;
   }
 
-  .gemini-brand-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+  .gemini-mobile-left-row {
+    justify-content: flex-start;
   }
 
   .sidebar-toggle-btn,
@@ -1132,25 +1142,15 @@ body.auth-body {
   .gemini-mobile-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.9rem;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem;
     border-radius: 999px;
     background: var(--surface-alt);
     border: 1px solid var(--border);
     color: var(--text);
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
-  }
-
-  .gemini-mobile-pill:active {
-    transform: scale(0.97);
-  }
-
-  .gemini-sidebar.is-mobile-open .gemini-mobile-pill {
-    background: rgba(249, 115, 22, 0.16);
-    border-color: var(--primary);
   }
 
   .gemini-pill-dot {
@@ -1162,120 +1162,37 @@ body.auth-body {
   }
 
   .gemini-pill-text {
-    max-width: 155px;
+    max-width: 130px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .gemini-pill-chevron {
-    color: var(--muted);
-    transition: transform 0.22s ease;
-    flex-shrink: 0;
+  .gemini-pill-arrow {
+    display: inline-block;
+    transition: transform 0.18s ease;
   }
 
-  .gemini-sidebar.is-mobile-open .gemini-pill-chevron {
-    transform: rotate(180deg);
-    color: var(--primary);
-  }
-
-  .gemini-nav-list {
+  .gemini-sidebar .gemini-nav-list {
+    display: none;
     position: absolute;
-    top: calc(100% + 0.5rem);
+    top: calc(100% + 0.45rem);
     left: 0.75rem;
     right: 0.75rem;
-    display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 0.75rem;
-    border-radius: 18px;
-    background: #1a1e29;
+    padding: 0.65rem;
+    border-radius: 14px;
+    background: var(--surface);
     border: 1px solid var(--border);
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
-    max-height: calc(100dvh - 5.25rem);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    max-height: 75vh;
     overflow-y: auto;
-    z-index: 510;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px) scale(0.98);
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+    z-index: 600;
   }
 
-  .gemini-sidebar.is-mobile-open .gemini-nav-list {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-  }
-
-  .gemini-nav-section-title {
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    padding: 0.35rem 0.65rem 0.2rem;
-  }
-
-  .gemini-nav-divider {
-    height: 1px;
-    background: var(--border);
-    margin: 0.35rem 0.4rem;
-  }
-
-  .gemini-nav-item {
-    padding: 0.65rem 0.75rem;
-    border-radius: 12px;
-    white-space: normal;
-  }
-
-  .gemini-item-main {
+  .gemini-sidebar .gemini-nav-list.is-open {
     display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .gemini-item-sub {
-    display: block;
-    font-size: 0.76rem;
-    color: var(--muted);
-    font-weight: 400;
-  }
-
-  .gemini-check {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: rgba(249, 115, 22, 0.2);
-    color: var(--primary);
-    font-size: 0.78rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  .gemini-mobile-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.62);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
-    z-index: 450;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
-  }
-
-  .gemini-mobile-backdrop.is-visible {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
   }
 
   .gemini-main,
@@ -1284,30 +1201,5 @@ body.auth-body {
     width: 100%;
     max-width: 100%;
     padding: 1.25rem 1rem 3.5rem;
-  }
-}
-@media (max-width: 860px) {
-  body,
-  .main-content,
-  .admin-full-main,
-  .gemini-shell,
-  .gemini-main {
-    overflow: visible;
-  }
-
-  .gemini-sidebar.is-mobile-open .gemini-nav-list,
-  .gemini-nav-list.is-open {
-    display: flex;
-    flex-direction: column;
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-  }
-
-  .gemini-mobile-backdrop.is-visible {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
   }
 }

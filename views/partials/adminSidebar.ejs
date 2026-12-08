@@ -12,36 +12,24 @@
 
 <aside class="gemini-sidebar" id="adminSidebar" aria-label="Admin Navigation">
   <div class="gemini-sidebar-top">
-    <div class="gemini-brand-row">
-      <a href="/admin/dashboard" class="brand nav-text">
-        Bite<span class="brand-accent">Express</span>
-      </a>
+    <div class="gemini-brand-row gemini-mobile-left-row">
+      <div class="gemini-mobile-left-group">
+        <a href="/admin/dashboard" class="brand nav-text">
+          Bite<span class="brand-accent">Express</span>
+        </a>
 
-      <button
-        type="button"
-        id="geminiMobileTrigger"
-        class="gemini-mobile-pill"
-        aria-expanded="false"
-        aria-controls="geminiNavDrawer"
-        onclick="window.__toggleAdminDrawer && window.__toggleAdminDrawer(event)"
-      >
-        <span class="gemini-pill-dot" aria-hidden="true"></span>
-        <span class="gemini-pill-text"><%= currentViewLabel %></span>
-        <svg
-          class="gemini-pill-chevron"
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+        <button
+          type="button"
+          id="geminiMobileTrigger"
+          class="gemini-mobile-pill"
+          aria-expanded="false"
+          aria-controls="geminiNavDrawer"
         >
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </button>
+          <span class="gemini-pill-dot" aria-hidden="true"></span>
+          <span class="gemini-pill-text"><%= currentViewLabel %></span>
+          <span class="gemini-pill-arrow" id="geminiPillArrow" aria-hidden="true">&#9662;</span>
+        </button>
+      </div>
 
       <button
         type="button"
@@ -58,139 +46,88 @@
   </div>
 
   <nav class="gemini-nav-list" id="geminiNavDrawer" aria-label="Admin Views and Categories">
-    <div class="gemini-nav-section-title">Overview</div>
-
     <a
       href="/admin/dashboard"
       class="gemini-nav-item <%= (!currentCategory && currentTab !== 'add') ? 'active' : '' %>"
     >
-      <span class="gemini-item-main">
-        <span class="nav-text">All Items &amp; Orders</span>
-        <span class="gemini-item-sub">Full inventory &amp; incoming orders</span>
-      </span>
-      <% if (!currentCategory && currentTab !== 'add') { %>
-        <span class="gemini-check" aria-hidden="true">&#10003;</span>
-      <% } %>
+      <span class="nav-text">All Items &amp; Orders</span>
     </a>
 
     <a
       href="/admin/items/new<%= currentCategory ? '?category=' + encodeURIComponent(currentCategory) : '' %>"
       class="gemini-nav-item <%= currentTab === 'add' ? 'active' : '' %>"
     >
-      <span class="gemini-item-main">
-        <span class="nav-text">+ Add <%= currentCategory || "New Good" %></span>
-        <span class="gemini-item-sub">Upload photo, price &amp; details</span>
-      </span>
-      <% if (currentTab === 'add') { %>
-        <span class="gemini-check" aria-hidden="true">&#10003;</span>
-      <% } %>
+      <span class="nav-text">+ Add <%= currentCategory || "New Good" %></span>
     </a>
 
-    <div class="gemini-nav-divider"></div>
-    <div class="gemini-nav-section-title">Category Dashboards</div>
+    <div class="gemini-nav-divider nav-text">Manage Category</div>
 
     <% adminCats.forEach((cat) => { %>
       <a
         href="/admin/dashboard?category=<%= encodeURIComponent(cat) %>"
         class="gemini-nav-item <%= currentCategory === cat ? 'active' : '' %>"
       >
-        <span class="gemini-item-main">
-          <span class="nav-text"><%= cat %></span>
-          <span class="gemini-item-sub">Manage <%= cat.toLowerCase() %> goods</span>
-        </span>
-        <% if (currentCategory === cat) { %>
-          <span class="gemini-check" aria-hidden="true">&#10003;</span>
-        <% } %>
+        <span class="nav-text"><%= cat %></span>
       </a>
     <% }) %>
 
-    <div class="gemini-nav-divider"></div>
-    <div class="gemini-nav-section-title">Account &amp; Store</div>
+    <div class="gemini-nav-divider nav-text">Storefront</div>
 
     <a href="/" class="gemini-nav-item">
-      <span class="gemini-item-main">
-        <span class="nav-text">Customer Menu</span>
-        <span class="gemini-item-sub">Preview live storefront</span>
-      </span>
+      <span class="nav-text">Customer Menu</span>
     </a>
 
     <a href="/auth/logout" class="gemini-nav-item gemini-nav-danger">
-      <span class="gemini-item-main">
-        <span class="nav-text">Logout</span>
-        <span class="gemini-item-sub">Sign out of admin session</span>
-      </span>
+      <span class="nav-text">Logout</span>
     </a>
   </nav>
 </aside>
 
-<div
-  class="gemini-mobile-backdrop"
-  id="geminiMobileBackdrop"
-  aria-hidden="true"
-  onclick="window.__closeAdminDrawer && window.__closeAdminDrawer()"
-></div>
-
 <script>
   (function () {
-    function getEls() {
-      return {
-        sidebar: document.getElementById("adminSidebar"),
-        trigger: document.getElementById("geminiMobileTrigger"),
-        drawer: document.getElementById("geminiNavDrawer"),
-        backdrop: document.getElementById("geminiMobileBackdrop")
-      };
-    }
+    const trigger = document.getElementById("geminiMobileTrigger");
+    const drawer = document.getElementById("geminiNavDrawer");
+    const arrow = document.getElementById("geminiPillArrow");
+    if (!trigger || !drawer) return;
 
-    function applyState(open) {
-      const { sidebar, trigger, drawer, backdrop } = getEls();
-      if (!sidebar || !drawer) return;
-
-      sidebar.classList.toggle("is-mobile-open", open);
+    function setDrawerOpen(open) {
       drawer.classList.toggle("is-open", open);
-      if (backdrop) {
-        backdrop.classList.toggle("is-visible", open);
+      trigger.setAttribute("aria-expanded", String(open));
+      if (arrow) {
+        arrow.style.transform = open ? "rotate(180deg)" : "";
       }
-      if (trigger) {
-        trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      if (window.innerWidth <= 860) {
+        drawer.style.display = open ? "flex" : "none";
+      } else {
+        drawer.style.display = "";
       }
-      document.body.style.overflow = open ? "hidden" : "";
     }
 
-    window.__toggleAdminDrawer = function (e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
+    function syncOnResize() {
+      if (window.innerWidth > 860) {
+        drawer.style.display = "";
+        drawer.classList.remove("is-open");
+        trigger.setAttribute("aria-expanded", "false");
+        if (arrow) arrow.style.transform = "";
+      } else if (!drawer.classList.contains("is-open")) {
+        drawer.style.display = "none";
       }
-      const { sidebar } = getEls();
-      const currentlyOpen = sidebar && sidebar.classList.contains("is-mobile-open");
-      applyState(!currentlyOpen);
-    };
+    }
 
-    window.__closeAdminDrawer = function () {
-      applyState(false);
-    };
+    syncOnResize();
+    window.addEventListener("resize", syncOnResize);
+
+    trigger.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const nextState = !drawer.classList.contains("is-open");
+      setDrawerOpen(nextState);
+    });
 
     document.addEventListener("click", function (e) {
-      const { sidebar, trigger, drawer } = getEls();
-      if (!sidebar || !sidebar.classList.contains("is-mobile-open")) return;
-
-      const clickedTrigger = trigger && trigger.contains(e.target);
-      const clickedDrawer = drawer && drawer.contains(e.target);
-
-      if (!clickedTrigger && !clickedDrawer) {
-        applyState(false);
-      }
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
-        applyState(false);
-      }
-    });
-
-    window.addEventListener("resize", function () {
-      if (window.innerWidth > 860) {
-        applyState(false);
+      if (window.innerWidth > 860) return;
+      if (!drawer.contains(e.target) && !trigger.contains(e.target)) {
+        setDrawerOpen(false);
       }
     });
   })();
