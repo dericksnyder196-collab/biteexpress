@@ -4,7 +4,7 @@
   <%- include("../partials/adminSidebar") %>
 
   <div class="gemini-main">
-    <!-- Mobile Gemini-style dropdown bar (hidden on desktop via CSS) -->
+    <!-- Mobile Gemini-style dropdown bar (shown on <= 860px via CSS) -->
     <div class="admin-mobile-topbar" id="adminMobileNav">
       <div class="admin-mobile-brand-row">
         <a href="/admin/dashboard" class="admin-mobile-brand">
@@ -233,27 +233,33 @@
     const menu = document.getElementById("adminMobileDropdownMenu");
     if (!mobileNav || !btn || !menu) return;
 
-    function closeMenu() {
-      menu.classList.remove("is-open");
-      btn.setAttribute("aria-expanded", "false");
+    function setDropdownState(open) {
+      menu.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
     }
 
     btn.addEventListener("click", function (e) {
+      e.preventDefault();
       e.stopPropagation();
-      const willOpen = !menu.classList.contains("is-open");
-      menu.classList.toggle("is-open", willOpen);
-      btn.setAttribute("aria-expanded", String(willOpen));
+      const isOpen = menu.classList.contains("is-open");
+      setDropdownState(!isOpen);
+    });
+
+    menu.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        setDropdownState(false);
+      });
     });
 
     document.addEventListener("click", function (e) {
       if (!mobileNav.contains(e.target)) {
-        closeMenu();
+        setDropdownState(false);
       }
     });
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        closeMenu();
+        setDropdownState(false);
       }
     });
   })();

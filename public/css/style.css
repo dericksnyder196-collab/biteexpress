@@ -1330,3 +1330,119 @@ body.auth-body {
     padding: 1.15rem 1rem 4.5rem !important;
   }
 }
+/* Mobile dropdown nav bar for Admin Dashboard */
+.be-mobile-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .gemini-shell {
+    display: block;
+  }
+
+  .gemini-shell .gemini-sidebar,
+  .gemini-shell .admin-sidebar,
+  .admin-mobile-topbar {
+    display: none;
+  }
+
+  .gemini-shell .gemini-main,
+  .gemini-shell.collapsed .gemini-main,
+  .gemini-main {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 1rem 4.5rem;
+  }
+
+  .be-mobile-nav {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 400;
+    margin: 0 -1rem 1.25rem;
+    background: rgba(15, 17, 21, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border, #2c3344);
+  }
+
+  .be-mobile-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .be-mobile-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .be-mobile-brand {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text, #f3f4f6);
+  }
+
+  .be-mobile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    background: var(--surface-alt, #212633);
+    border: 1px solid var(--border, #2c3344);
+    color: var(--text, #f3f4f6);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .be-mobile-nav[open] .be-mobile-arrow {
+    display: inline-block;
+    transform: rotate(180deg);
+  }
+
+  .be-mobile-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.5rem 1rem 0.9rem;
+    background: var(--surface, #181b23);
+    border-bottom: 1px solid var(--border, #2c3344);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
+  }
+
+  .be-mobile-group-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted, #9ca3af);
+    margin-top: 0.55rem;
+    margin-bottom: 0.15rem;
+    padding: 0 0.5rem;
+  }
+
+  .be-mobile-link {
+    padding: 0.6rem 0.65rem;
+    border-radius: 8px;
+    color: var(--text, #f3f4f6);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .be-mobile-link:hover,
+  .be-mobile-link.is-active {
+    background: rgba(249, 115, 22, 0.16);
+    color: var(--primary, #f97316);
+    font-weight: 600;
+  }
+
+  .be-mobile-danger {
+    color: #fca5a5;
+  }
+}
