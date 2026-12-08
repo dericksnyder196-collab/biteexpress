@@ -2,88 +2,183 @@
   const currentCategory = typeof activeCategory !== "undefined" ? activeCategory : null;
   const currentTab = typeof activeAdminTab !== "undefined" ? activeAdminTab : null;
   const adminCats = ["Seasoning", "Provisions", "Vegetables", "Drinks"];
+
+  const currentViewLabel = currentCategory
+    ? currentCategory
+    : currentTab === "add"
+      ? "+ Add Good"
+      : "All Items & Orders";
 %>
 
 <aside class="gemini-sidebar" id="adminSidebar" aria-label="Admin Navigation">
+  <!-- Top Bar (Desktop Brand Row + Mobile Gemini Header) -->
   <div class="gemini-sidebar-top">
     <div class="gemini-brand-row">
-      <span class="brand nav-text">Bite<span class="brand-accent">Express</span></span>
+      <a href="/admin/dashboard" class="brand nav-text">
+        Bite<span class="brand-accent">Express</span>
+      </a>
 
-      <div class="gemini-sidebar-controls">
-        <a href="/auth/logout" class="admin-mobile-top-logout">Logout</a>
-        <button
-          type="button"
-          id="toggleSidebarBtn"
-          class="sidebar-toggle-btn"
-          aria-label="Toggle sidebar"
-          title="Toggle sidebar"
+      <!-- Mobile Gemini-Style Model/View Pill Trigger -->
+      <button
+        type="button"
+        id="geminiMobileTrigger"
+        class="gemini-mobile-pill"
+        aria-expanded="false"
+        aria-controls="geminiNavDrawer"
+      >
+        <span class="gemini-pill-dot" aria-hidden="true"></span>
+        <span class="gemini-pill-text"><%= currentViewLabel %></span>
+        <svg
+          class="gemini-pill-chevron"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
         >
-          &#9776;
-        </button>
-      </div>
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <!-- Desktop Collapse Button -->
+      <button
+        type="button"
+        id="toggleSidebarBtn"
+        class="sidebar-toggle-btn"
+        aria-label="Toggle sidebar"
+        title="Toggle sidebar"
+      >
+        &#9776;
+      </button>
     </div>
+
     <span class="gemini-rail-label">Admin &amp; Categories</span>
   </div>
 
-  <nav class="gemini-nav-list">
+  <!-- Navigation List (Left Rail on Desktop, Slide-Down Sheet on Mobile) -->
+  <nav class="gemini-nav-list" id="geminiNavDrawer" aria-label="Admin Views and Categories">
+    <div class="gemini-nav-section-title">Overview</div>
+
     <a
       href="/admin/dashboard"
       class="gemini-nav-item <%= (!currentCategory && currentTab !== 'add') ? 'active' : '' %>"
     >
-      <span class="nav-text">All Items &amp; Orders</span>
-    </a>
-    <a
-      href="/admin/items/new"
-      class="gemini-nav-item <%= currentTab === 'add' ? 'active' : '' %>"
-    >
-      <span class="nav-text">+ Add Good</span>
+      <span class="gemini-item-main">
+        <span class="nav-text">All Items &amp; Orders</span>
+        <span class="gemini-item-sub">Full inventory &amp; incoming orders</span>
+      </span>
+      <% if (!currentCategory && currentTab !== 'add') { %>
+        <span class="gemini-check" aria-hidden="true">&#10003;</span>
+      <% } %>
     </a>
 
-    <div class="gemini-nav-divider nav-text">Manage Category</div>
+    <a
+      href="/admin/items/new<%= currentCategory ? '?category=' + encodeURIComponent(currentCategory) : '' %>"
+      class="gemini-nav-item <%= currentTab === 'add' ? 'active' : '' %>"
+    >
+      <span class="gemini-item-main">
+        <span class="nav-text">+ Add <%= currentCategory || "New Good" %></span>
+        <span class="gemini-item-sub">Upload photo, price &amp; details</span>
+      </span>
+      <% if (currentTab === 'add') { %>
+        <span class="gemini-check" aria-hidden="true">&#10003;</span>
+      <% } %>
+    </a>
+
+    <div class="gemini-nav-divider"></div>
+    <div class="gemini-nav-section-title">Category Dashboards</div>
 
     <% adminCats.forEach((cat) => { %>
       <a
         href="/admin/dashboard?category=<%= encodeURIComponent(cat) %>"
         class="gemini-nav-item <%= currentCategory === cat ? 'active' : '' %>"
       >
-        <span class="nav-text"><%= cat %></span>
+        <span class="gemini-item-main">
+          <span class="nav-text"><%= cat %></span>
+          <span class="gemini-item-sub">Manage <%= cat.toLowerCase() %> goods</span>
+        </span>
+        <% if (currentCategory === cat) { %>
+          <span class="gemini-check" aria-hidden="true">&#10003;</span>
+        <% } %>
       </a>
     <% }) %>
 
-    <div class="gemini-nav-divider nav-text">Storefront</div>
+    <div class="gemini-nav-divider"></div>
+    <div class="gemini-nav-section-title">Account &amp; Store</div>
 
     <a href="/" class="gemini-nav-item">
-      <span class="nav-text">Customer Menu</span>
+      <span class="gemini-item-main">
+        <span class="nav-text">Customer Menu</span>
+        <span class="gemini-item-sub">Preview live storefront</span>
+      </span>
     </a>
-    <a href="/auth/logout" class="gemini-nav-item">
-      <span class="nav-text">Logout</span>
+
+    <a href="/auth/logout" class="gemini-nav-item gemini-nav-danger">
+      <span class="gemini-item-main">
+        <span class="nav-text">Logout</span>
+        <span class="gemini-item-sub">Sign out of admin session</span>
+      </span>
     </a>
   </nav>
 </aside>
 
-<!-- Mobile Pinterest-style bottom dock for Admin Category Dashboards -->
-<nav class="admin-mobile-bottom-dock" aria-label="Admin Category Dock">
-  <a
-    href="/admin/dashboard"
-    class="admin-dock-pill <%= (!currentCategory && currentTab !== 'add') ? 'is-active' : '' %>"
-  >
-    All
-  </a>
-  <% adminCats.forEach((cat) => { %>
-    <a
-      href="/admin/dashboard?category=<%= encodeURIComponent(cat) %>"
-      class="admin-dock-pill <%= currentCategory === cat ? 'is-active' : '' %>"
-    >
-      <%= cat %>
-    </a>
-  <% }) %>
-  <a
-    href="/admin/items/new<%= currentCategory ? '?category=' + encodeURIComponent(currentCategory) : '' %>"
-    class="admin-dock-pill admin-dock-add"
-  >
-    + Add
-  </a>
-  <a href="/auth/logout" class="admin-dock-pill admin-dock-logout">
-    Logout
-  </a>
-</nav>
+<!-- Dimmed Backdrop for Mobile Sheet -->
+<div class="gemini-mobile-backdrop" id="geminiMobileBackdrop" aria-hidden="true"></div>
+
+<script>
+  (function () {
+    const sidebar = document.getElementById("adminSidebar");
+    const trigger = document.getElementById("geminiMobileTrigger");
+    const drawer = document.getElementById("geminiNavDrawer");
+    const backdrop = document.getElementById("geminiMobileBackdrop");
+
+    if (!sidebar || !trigger || !drawer || !backdrop) return;
+
+    function openDrawer() {
+      sidebar.classList.add("is-mobile-open");
+      backdrop.classList.add("is-visible");
+      trigger.setAttribute("aria-expanded", "true");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDrawer() {
+      sidebar.classList.remove("is-mobile-open");
+      backdrop.classList.remove("is-visible");
+      trigger.setAttribute("aria-expanded", "false");
+      document.body.style.overflow = "";
+    }
+
+    trigger.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const isOpen = sidebar.classList.contains("is-mobile-open");
+      if (isOpen) {
+        closeDrawer();
+      } else {
+        openDrawer();
+      }
+    });
+
+    backdrop.addEventListener("click", closeDrawer);
+
+    drawer.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", closeDrawer);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeDrawer();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 860) {
+        closeDrawer();
+      }
+    });
+  })();
+</script>
