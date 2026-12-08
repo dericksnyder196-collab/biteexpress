@@ -1238,3 +1238,95 @@ body.auth-body {
     color: #f87171;
   }
 }
+.admin-mobile-topbar {
+  display: none !important;
+}
+
+@media (max-width: 860px) {
+  .gemini-shell {
+    display: block !important;
+  }
+
+  .gemini-shell .gemini-sidebar,
+  .gemini-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    height: auto !important;
+    z-index: 300 !important;
+    padding: 0.7rem 1rem !important;
+    margin: 0 !important;
+    background: rgba(15, 17, 21, 0.96) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-right: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    overflow: visible !important;
+  }
+
+  .gemini-sidebar .sidebar-toggle-btn,
+  .gemini-sidebar .gemini-rail-label {
+    display: none !important;
+  }
+
+  .gemini-sidebar .nav-text {
+    display: inline !important;
+  }
+
+  .admin-mobile-dropdown-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .admin-mobile-dropdown-btn[aria-expanded="true"] .admin-mobile-chevron {
+    transform: rotate(180deg);
+  }
+
+  .admin-mobile-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .gemini-sidebar .gemini-nav-list {
+    display: none !important;
+    position: absolute !important;
+    top: calc(100% + 0.45rem) !important;
+    left: 0.85rem !important;
+    right: 0.85rem !important;
+    padding: 0.6rem !important;
+    border-radius: 14px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65) !important;
+    max-height: 75vh;
+    overflow-y: auto;
+    z-index: 310 !important;
+  }
+
+  .gemini-sidebar .gemini-nav-list.is-open {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.25rem !important;
+  }
+
+  .gemini-shell .gemini-main,
+  .gemini-shell.collapsed .gemini-main,
+  .gemini-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 1.15rem 1rem 4.5rem !important;
+  }
+}

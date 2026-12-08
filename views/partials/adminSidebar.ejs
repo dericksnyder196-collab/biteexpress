@@ -1,7 +1,7 @@
 <%
   const currentCategory = typeof activeCategory !== "undefined" ? activeCategory : null;
   const currentTab = typeof activeAdminTab !== "undefined" ? activeAdminTab : null;
-  const mobileLabel = currentCategory
+  const dropdownLabel = currentCategory
     ? currentCategory
     : currentTab === "add"
       ? "+ Add Good"
@@ -11,25 +11,22 @@
 <aside class="gemini-sidebar" id="adminSidebar" aria-label="Admin Navigation">
   <div class="gemini-sidebar-top">
     <div class="gemini-brand-row">
-      <span class="brand nav-text">Bite<span class="brand-accent">Express</span></span>
+      <a href="/admin/dashboard" class="brand nav-text">Bite<span class="brand-accent">Express</span></a>
 
       <div class="gemini-sidebar-controls">
-        <!-- Mobile Gemini-style dropdown trigger -->
         <button
           type="button"
-          id="adminMobileDropdownBtn"
+          id="adminSidebarDropdownBtn"
           class="admin-mobile-dropdown-btn"
           aria-expanded="false"
-          aria-controls="adminMobileNavMenu"
-          aria-label="Toggle admin menu dropdown"
+          aria-controls="adminSidebarDropdownMenu"
         >
-          <span class="admin-mobile-dropdown-label"><%= mobileLabel %></span>
+          <span><%= dropdownLabel %></span>
           <svg class="admin-mobile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </button>
 
-        <!-- Desktop sidebar collapse button -->
         <button
           type="button"
           id="toggleSidebarBtn"
@@ -44,10 +41,10 @@
     <span class="gemini-rail-label">Admin &amp; Categories</span>
   </div>
 
-  <nav class="gemini-nav-list" id="adminMobileNavMenu">
+  <nav class="gemini-nav-list" id="adminSidebarDropdownMenu">
     <a
       href="/admin/dashboard"
-      class="gemini-nav-item <%= currentTab === 'dashboard' && !currentCategory ? 'active' : '' %>"
+      class="gemini-nav-item <%= (!currentCategory && currentTab !== 'add') ? 'active' : '' %>"
     >
       <span class="nav-text">All Items &amp; Orders</span>
     </a>
@@ -83,38 +80,25 @@
 
 <script>
   (function () {
-    const sidebar = document.getElementById("adminSidebar");
-    const btn = document.getElementById("adminMobileDropdownBtn");
-    const menu = document.getElementById("adminMobileNavMenu");
-    if (!sidebar || !btn || !menu) return;
+    const btn = document.getElementById("adminSidebarDropdownBtn");
+    const menu = document.getElementById("adminSidebarDropdownMenu");
+    if (!btn || !menu) return;
 
-    function setDropdownOpen(open) {
+    function setOpen(open) {
       menu.classList.toggle("is-open", open);
-      btn.setAttribute("aria-expanded", String(open));
-      sidebar.classList.toggle("is-mobile-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
 
-    btn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      const nextState = !menu.classList.contains("is-open");
-      setDropdownOpen(nextState);
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const isOpen = menu.classList.contains("is-open");
+      setOpen(!isOpen);
     });
 
-    menu.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        setDropdownOpen(false);
-      });
-    });
-
-    document.addEventListener("click", function (e) {
-      if (!sidebar.contains(e.target)) {
-        setDropdownOpen(false);
-      }
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
-        setDropdownOpen(false);
+    document.addEventListener("click", function (event) {
+      if (!menu.contains(event.target) && !btn.contains(event.target)) {
+        setOpen(false);
       }
     });
   })();
