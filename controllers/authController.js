@@ -323,3 +323,9 @@ const authController = {
     req.session.destroy((err) => {
       if (err) return next(err);
       res.clearCookie("biteexpress.sid");
+      return res.redirect("/auth/login");
+    });
+  },
+};
+
+module.exports = authController;
