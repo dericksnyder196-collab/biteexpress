@@ -4,22 +4,35 @@
   <%- include("../partials/adminSidebar") %>
 
   <div class="gemini-main">
+    <% const isOrdersMode = !activeCategory && activeAdminView === "orders"; %>
+
     <div class="admin-header">
       <div>
-        <h1><%= activeCategory ? `${activeCategory} Management` : "Admin Dashboard" %></h1>
+        <h1>
+          <%= activeCategory
+            ? `${activeCategory} Management`
+            : isOrdersMode
+              ? "Customer Orders"
+              : "Admin Dashboard"
+          %>
+        </h1>
         <p class="muted">
           <%= activeCategory
             ? `Manage RWF prices, photos, and availability strictly for ${activeCategory}.`
-            : "Manage all goods, Cloudinary photos, RWF prices, and incoming customer orders."
+            : isOrdersMode
+              ? "Review incoming customer orders, delivery addresses, and order statuses."
+              : "Manage all goods, Cloudinary photos, and RWF prices."
           %>
         </p>
       </div>
-      <a
-        href="/admin/items/new<%= activeCategory ? '?category=' + encodeURIComponent(activeCategory) : '' %>"
-        class="btn btn-primary"
-      >
-        + Add <%= activeCategory || "New Good" %>
-      </a>
+      <% if (!isOrdersMode) { %>
+        <a
+          href="/admin/items/new<%= activeCategory ? '?category=' + encodeURIComponent(activeCategory) : '' %>"
+          class="btn btn-primary"
+        >
+          + Add <%= activeCategory || "New Good" %>
+        </a>
+      <% } %>
     </div>
 
     <% if (typeof notice !== "undefined" && notice) { %>
@@ -42,99 +55,7 @@
       <% } %>
     <% } %>
 
-    <section class="admin-section">
-      <h2><%= activeCategory || "All" %> Items (<%= items.length %>)</h2>
-      <% if (items.length === 0) { %>
-        <p class="muted">
-          No items in <%= activeCategory || "the store" %> yet. Click "+ Add <%= activeCategory || "New Good" %>" to upload one.
-        </p>
-      <% } else { %>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Photo</th>
-                <th>Item</th>
-                <th>Category</th>
-                <th>Price (RWF)</th>
-                <th>Change Photo</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% items.forEach((item) => { %>
-                <tr>
-                  <td>
-                    <img src="<%= item.image_url %>" alt="<%= item.name %>" class="table-thumb" />
-                  </td>
-                  <td>
-                    <strong><%= item.name %></strong>
-                    <div class="muted small"><%= item.description %></div>
-                  </td>
-                  <td><span class="cat-tag"><%= item.category %></span></td>
-                  <td>
-                    <form action="/admin/items/<%= item.id %>/price" method="POST" class="inline-price-form">
-                      <input
-                        type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        name="price"
-                        value="<%= Math.round(Number(item.price)) %>"
-                        class="price-input"
-                        style="width: 115px; min-width: 115px;"
-                        aria-label="Price in RWF for <%= item.name %>"
-                        required
-                      />
-                      <button type="submit" class="btn btn-primary btn-sm">Save Price</button>
-                    </form>
-                  </td>
-                  <td>
-                    <form
-                      action="/admin/items/<%= item.id %>/image"
-                      method="POST"
-                      enctype="multipart/form-data"
-                      class="inline-photo-form"
-                    >
-                      <input
-                        type="file"
-                        name="image"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
-                        class="file-input-sm"
-                        aria-label="New photo for <%= item.name %>"
-                        required
-                      />
-                      <button type="submit" class="btn btn-outline btn-sm">Upload</button>
-                    </form>
-                  </td>
-                  <td>
-                    <span class="status-badge <%= item.is_available ? 'status-delivered' : 'status-cancelled' %>">
-                      <%= item.is_available ? "Available" : "Hidden" %>
-                    </span>
-                  </td>
-                  <td class="table-actions">
-                    <form action="/admin/items/<%= item.id %>/toggle" method="POST" class="inline-form">
-                      <button type="submit" class="btn btn-outline btn-sm">
-                        <%= item.is_available ? "Hide" : "Show" %>
-                      </button>
-                    </form>
-                    <form
-                      action="/admin/items/<%= item.id %>/delete"
-                      method="POST"
-                      class="inline-form js-confirm-delete"
-                    >
-                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                    </form>
-                  </td>
-                </tr>
-              <% }) %>
-            </tbody>
-          </table>
-        </div>
-      <% } %>
-    </section>
-
-    <% if (!activeCategory) { %>
+    <% if (isOrdersMode) { %>
       <section class="admin-section">
         <h2>Customer Orders (<%= orders.length %>)</h2>
         <% if (orders.length === 0) { %>
@@ -177,6 +98,98 @@
                           <% }) %>
                         </select>
                         <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    <% } else { %>
+      <section class="admin-section">
+        <h2><%= activeCategory || "All" %> Items (<%= items.length %>)</h2>
+        <% if (items.length === 0) { %>
+          <p class="muted">
+            No items in <%= activeCategory || "the store" %> yet. Click "+ Add <%= activeCategory || "New Good" %>" to upload one.
+          </p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Price (RWF)</th>
+                  <th>Change Photo</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% items.forEach((item) => { %>
+                  <tr>
+                    <td>
+                      <img src="<%= item.image_url %>" alt="<%= item.name %>" class="table-thumb" />
+                    </td>
+                    <td>
+                      <strong><%= item.name %></strong>
+                      <div class="muted small"><%= item.description %></div>
+                    </td>
+                    <td><span class="cat-tag"><%= item.category %></span></td>
+                    <td>
+                      <form action="/admin/items/<%= item.id %>/price" method="POST" class="inline-price-form">
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          pattern="[0-9]*"
+                          name="price"
+                          value="<%= Math.round(Number(item.price)) %>"
+                          class="price-input"
+                          style="width: 115px; min-width: 115px;"
+                          aria-label="Price in RWF for <%= item.name %>"
+                          required
+                        />
+                        <button type="submit" class="btn btn-primary btn-sm">Save Price</button>
+                      </form>
+                    </td>
+                    <td>
+                      <form
+                        action="/admin/items/<%= item.id %>/image"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="inline-photo-form"
+                      >
+                        <input
+                          type="file"
+                          name="image"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          class="file-input-sm"
+                          aria-label="New photo for <%= item.name %>"
+                          required
+                        />
+                        <button type="submit" class="btn btn-outline btn-sm">Upload</button>
+                      </form>
+                    </td>
+                    <td>
+                      <span class="status-badge <%= item.is_available ? 'status-delivered' : 'status-cancelled' %>">
+                        <%= item.is_available ? "Available" : "Hidden" %>
+                      </span>
+                    </td>
+                    <td class="table-actions">
+                      <form action="/admin/items/<%= item.id %>/toggle" method="POST" class="inline-form">
+                        <button type="submit" class="btn btn-outline btn-sm">
+                          <%= item.is_available ? "Hide" : "Show" %>
+                        </button>
+                      </form>
+                      <form
+                        action="/admin/items/<%= item.id %>/delete"
+                        method="POST"
+                        class="inline-form js-confirm-delete"
+                      >
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                       </form>
                     </td>
                   </tr>

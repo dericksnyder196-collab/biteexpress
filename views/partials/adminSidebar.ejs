@@ -1,13 +1,19 @@
 <%
   const currentCategory = typeof activeCategory !== "undefined" ? activeCategory : null;
   const currentTab = typeof activeAdminTab !== "undefined" ? activeAdminTab : null;
+  const currentView = typeof activeAdminView !== "undefined" ? activeAdminView : null;
   const adminCats = ["Seasoning", "Provisions", "Vegetables", "Drinks"];
+
+  const isOrdersView = !currentCategory && currentTab !== "add" && currentView === "orders";
+  const isItemsView = !currentCategory && currentTab !== "add" && !isOrdersView;
 
   const currentViewLabel = currentCategory
     ? currentCategory
     : currentTab === "add"
       ? "+ Add Good"
-      : "All Items & Orders";
+      : isOrdersView
+        ? "Customer Orders"
+        : "All Items";
 %>
 
 <aside class="gemini-sidebar" id="adminSidebar" aria-label="Admin Navigation">
@@ -48,9 +54,16 @@
   <nav class="gemini-nav-list" id="geminiNavDrawer" aria-label="Admin Views and Categories">
     <a
       href="/admin/dashboard"
-      class="gemini-nav-item <%= (!currentCategory && currentTab !== 'add') ? 'active' : '' %>"
+      class="gemini-nav-item <%= isItemsView ? 'active' : '' %>"
     >
-      <span class="nav-text">All Items &amp; Orders</span>
+      <span class="nav-text">All Items</span>
+    </a>
+
+    <a
+      href="/admin/dashboard?view=orders"
+      class="gemini-nav-item <%= isOrdersView ? 'active' : '' %>"
+    >
+      <span class="nav-text">Customer Orders</span>
     </a>
 
     <a

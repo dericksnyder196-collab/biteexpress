@@ -44,6 +44,8 @@ const adminController = {
     try {
       const requestedCategory = typeof req.query.category === "string" ? req.query.category.trim() : "";
       const activeCategory = ALLOWED_CATEGORIES.includes(requestedCategory) ? requestedCategory : null;
+      const requestedView = typeof req.query.view === "string" ? req.query.view.trim().toLowerCase() : "";
+      const activeAdminView = !activeCategory && requestedView === "orders" ? "orders" : "items";
       const notice = typeof req.query.notice === "string" ? req.query.notice : null;
 
       const [allItems, orders] = await Promise.all([
@@ -55,10 +57,17 @@ const adminController = {
         ? allItems.filter((item) => item.category === activeCategory)
         : allItems;
 
+      const pageTitle = activeCategory
+        ? `${activeCategory} Admin | BiteExpress`
+        : activeAdminView === "orders"
+          ? "Customer Orders | BiteExpress"
+          : "Admin Dashboard | BiteExpress";
+
       res.render("admin/dashboard", {
-        title: activeCategory ? `${activeCategory} Admin | BiteExpress` : "Admin Dashboard | BiteExpress",
+        title: pageTitle,
         hideTopNav: true,
         activeAdminTab: activeCategory ? "category" : "dashboard",
+        activeAdminView,
         activeCategory,
         categories: ALLOWED_CATEGORIES,
         items,
@@ -79,6 +88,7 @@ const adminController = {
       title: "Add New Item | BiteExpress",
       hideTopNav: true,
       activeAdminTab: "add",
+      activeAdminView: "items",
       activeCategory: null,
       error: null,
       categories: ALLOWED_CATEGORIES,
@@ -104,6 +114,7 @@ const adminController = {
           title: "Add New Item | BiteExpress",
           hideTopNav: true,
           activeAdminTab: "add",
+          activeAdminView: "items",
           activeCategory: null,
           error: validation.error,
           categories: ALLOWED_CATEGORIES,
@@ -122,6 +133,7 @@ const adminController = {
           title: "Add New Item | BiteExpress",
           hideTopNav: true,
           activeAdminTab: "add",
+          activeAdminView: "items",
           activeCategory: null,
           error: "Please upload an item photo.",
           categories: ALLOWED_CATEGORIES,
@@ -276,11 +288,11 @@ const adminController = {
       const { status } = req.body;
 
       if (!Number.isInteger(orderId) || orderId <= 0 || !ALLOWED_STATUSES.includes(status)) {
-        return res.status(400).redirect("/admin/dashboard");
+        return res.status(400).redirect("/admin/dashboard?view=orders");
       }
 
       await Order.updateStatus(orderId, status);
-      return res.redirect("/admin/dashboard?notice=order_updated");
+      return res.redirect("/admin/dashboard?view=orders&notice=order_updated");
     } catch (err) {
       next(err);
     }
