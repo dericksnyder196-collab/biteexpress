@@ -42,7 +42,8 @@ router.post("/2fa/verify", authRateLimiter, authController.verify2faLogin);
 router.get("/register", authController.renderRegister);
 router.post("/register", authRateLimiter, authController.register);
 
-// POST /auth/logout
+// GET & POST /auth/logout
+router.get("/logout", authController.logout);
 router.post("/logout", authController.logout);
 
 module.exports = router;

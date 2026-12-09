@@ -7,12 +7,17 @@ const SALT_ROUNDS = 12;
 const ISSUER_NAME = "BiteExpress";
 
 function finalizeSessionLogin(req, res, next, user) {
+  const rawReturnTo = req.session.returnTo;
+  const safeReturnTo =
+    rawReturnTo &&
+    rawReturnTo.startsWith("/") &&
+    !rawReturnTo.startsWith("//") &&
+    !rawReturnTo.startsWith("/auth")
+      ? rawReturnTo
+      : null;
+
   const redirectTarget =
-    req.session.returnTo && req.session.returnTo.startsWith("/")
-      ? req.session.returnTo
-      : user.role === "admin"
-      ? "/admin/dashboard"
-      : "/";
+    safeReturnTo || (user.role === "admin" ? "/admin/dashboard" : "/");
 
   const existingCart = Array.isArray(req.session.cart) ? req.session.cart : [];
 
@@ -318,9 +323,3 @@ const authController = {
     req.session.destroy((err) => {
       if (err) return next(err);
       res.clearCookie("biteexpress.sid");
-      return res.redirect("/auth/login");
-    });
-  },
-};
-
-module.exports = authController;
