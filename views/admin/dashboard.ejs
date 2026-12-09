@@ -9,8 +9,8 @@
         <h1><%= activeCategory ? `${activeCategory} Management` : "Admin Dashboard" %></h1>
         <p class="muted">
           <%= activeCategory
-            ? `Manage prices, photos, and availability strictly for ${activeCategory}.`
-            : "Manage all goods, Cloudinary photos, prices, and incoming customer orders."
+            ? `Manage RWF prices, photos, and availability strictly for ${activeCategory}.`
+            : "Manage all goods, Cloudinary photos, RWF prices, and incoming customer orders."
           %>
         </p>
       </div>
@@ -21,6 +21,26 @@
         + Add <%= activeCategory || "New Good" %>
       </a>
     </div>
+
+    <% if (typeof notice !== "undefined" && notice) { %>
+      <% if (notice === "price_updated") { %>
+        <div class="alert alert-success">Item price updated in RWF.</div>
+      <% } else if (notice === "invalid_price") { %>
+        <div class="alert alert-error">Please enter a valid price in RWF (0 or higher).</div>
+      <% } else if (notice === "item_added") { %>
+        <div class="alert alert-success">New item added to the store.</div>
+      <% } else if (notice === "photo_updated") { %>
+        <div class="alert alert-success">Item photo updated on Cloudinary.</div>
+      <% } else if (notice === "status_updated") { %>
+        <div class="alert alert-success">Item availability updated.</div>
+      <% } else if (notice === "item_deleted") { %>
+        <div class="alert alert-success">Item deleted.</div>
+      <% } else if (notice === "order_updated") { %>
+        <div class="alert alert-success">Order status updated.</div>
+      <% } else if (notice === "not_found") { %>
+        <div class="alert alert-error">Item not found.</div>
+      <% } %>
+    <% } %>
 
     <section class="admin-section">
       <h2><%= activeCategory || "All" %> Items (<%= items.length %>)</h2>
@@ -36,7 +56,7 @@
                 <th>Photo</th>
                 <th>Item</th>
                 <th>Category</th>
-                <th>Price</th>
+                <th>Price (RWF)</th>
                 <th>Change Photo</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -58,11 +78,11 @@
                       <input
                         type="number"
                         name="price"
-                        step="0.01"
+                        step="1"
                         min="0"
-                        value="<%= Number(item.price).toFixed(2) %>"
+                        value="<%= Math.round(Number(item.price)) %>"
                         class="price-input"
-                        aria-label="Price for <%= item.name %>"
+                        aria-label="Price in RWF for <%= item.name %>"
                         required
                       />
                       <button type="submit" class="btn btn-primary btn-sm">Save Price</button>
@@ -144,7 +164,7 @@
                         <div><%= i.quantity %> &times; <%= i.name %></div>
                       <% }) %>
                     </td>
-                    <td><strong>$<%= Number(order.total_amount).toFixed(2) %></strong></td>
+                    <td><strong><%= Number(order.total_amount).toLocaleString("en-RW") %> RWF</strong></td>
                     <td class="small"><%= order.delivery_address %></td>
                     <td>
                       <form action="/admin/orders/<%= order.id %>/status" method="POST" class="status-form">

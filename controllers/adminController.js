@@ -4,6 +4,7 @@ const { uploadToCloudinary, deleteFromCloudinary } = require("../config/cloudina
 
 const ALLOWED_STATUSES = ["pending", "preparing", "out_for_delivery", "delivered", "cancelled"];
 const ALLOWED_CATEGORIES = ["Seasoning", "Provisions", "Vegetables", "Drinks"];
+const MAX_RWF_PRICE = 100000000; // 100,000,000 RWF
 
 function validateFoodInput({ name, price, category }) {
   const cleanName = typeof name === "string" ? name.trim() : "";
@@ -15,21 +16,27 @@ function validateFoodInput({ name, price, category }) {
     return { error: "Item name is required and must be under 120 characters." };
   }
 
-  if (!Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > 999999.99) {
-    return { error: "Please enter a valid non-negative price." };
+  if (!Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > MAX_RWF_PRICE) {
+    return { error: "Please enter a valid non-negative price in RWF." };
   }
 
   return {
     cleanName,
-    numericPrice: Number(numericPrice.toFixed(2)),
+    numericPrice: Math.round(numericPrice),
     cleanCategory,
   };
 }
 
-function getCategoryRedirectQuery(category) {
-  return ALLOWED_CATEGORIES.includes(category)
-    ? `?category=${encodeURIComponent(category)}`
-    : "";
+function getCategoryRedirectQuery(category, statusNotice = null) {
+  const params = new URLSearchParams();
+  if (ALLOWED_CATEGORIES.includes(category)) {
+    params.set("category", category);
+  }
+  if (statusNotice) {
+    params.set("notice", statusNotice);
+  }
+  const queryString = params.toString();
+  return queryString ? `?${queryString}` : "";
 }
 
 const adminController = {
@@ -37,6 +44,7 @@ const adminController = {
     try {
       const requestedCategory = typeof req.query.category === "string" ? req.query.category.trim() : "";
       const activeCategory = ALLOWED_CATEGORIES.includes(requestedCategory) ? requestedCategory : null;
+      const notice = typeof req.query.notice === "string" ? req.query.notice : null;
 
       const [allItems, orders] = await Promise.all([
         FoodItem.getAll(),
@@ -56,6 +64,7 @@ const adminController = {
         items,
         orders,
         allowedStatuses: ALLOWED_STATUSES,
+        notice,
       });
     } catch (err) {
       next(err);
@@ -138,7 +147,7 @@ const adminController = {
         isAvailable: is_available === "true" || is_available === "on",
       });
 
-      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(validation.cleanCategory)}`);
+      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(validation.cleanCategory, "item_added")}`);
     } catch (err) {
       if (uploadedResult && uploadedResult.public_id) {
         await deleteFromCloudinary(uploadedResult.public_id).catch(() => {});
@@ -150,23 +159,32 @@ const adminController = {
   async updatePrice(req, res, next) {
     try {
       const itemId = Number.parseInt(req.params.id, 10);
-      const numericPrice = Number(req.body.price);
+      const rawPrice = typeof req.body.price === "string" ? req.body.price.replace(/,/g, "").trim() : req.body.price;
+      const numericPrice = Number(rawPrice);
 
       if (!Number.isInteger(itemId) || itemId <= 0) {
-        return res.status(400).redirect("/admin/dashboard");
-      }
-
-      if (!Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > 999999.99) {
-        return res.status(400).redirect("/admin/dashboard");
+        return res.status(400).redirect("/admin/dashboard?notice=invalid_price");
       }
 
       const existing = await FoodItem.getById(itemId);
       if (!existing) {
-        return res.status(404).redirect("/admin/dashboard");
+        return res.status(404).redirect("/admin/dashboard?notice=not_found");
       }
 
-      await FoodItem.update(itemId, { price: Number(numericPrice.toFixed(2)) });
-      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category)}`);
+      if (rawPrice === "" || !Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > MAX_RWF_PRICE) {
+        return res
+          .status(400)
+          .redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category, "invalid_price")}`);
+      }
+
+      const updated = await FoodItem.update(itemId, { price: Math.round(numericPrice) });
+      if (!updated) {
+        return res
+          .status(404)
+          .redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category, "not_found")}`);
+      }
+
+      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category, "price_updated")}`);
     } catch (err) {
       next(err);
     }
@@ -203,7 +221,7 @@ const adminController = {
         });
       }
 
-      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category)}`);
+      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category, "photo_updated")}`);
     } catch (err) {
       if (uploadedResult && uploadedResult.public_id) {
         await deleteFromCloudinary(uploadedResult.public_id).catch(() => {});
@@ -225,7 +243,7 @@ const adminController = {
       }
 
       await FoodItem.update(itemId, { isAvailable: !existing.is_available });
-      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category)}`);
+      return res.redirect(`/admin/dashboard${getCategoryRedirectQuery(existing.category, "status_updated")}`);
     } catch (err) {
       next(err);
     }
@@ -245,7 +263,7 @@ const adminController = {
         });
       }
 
-      const redirectQuery = deleted ? getCategoryRedirectQuery(deleted.category) : "";
+      const redirectQuery = deleted ? getCategoryRedirectQuery(deleted.category, "item_deleted") : "";
       return res.redirect(`/admin/dashboard${redirectQuery}`);
     } catch (err) {
       next(err);
@@ -262,7 +280,7 @@ const adminController = {
       }
 
       await Order.updateStatus(orderId, status);
-      return res.redirect("/admin/dashboard");
+      return res.redirect("/admin/dashboard?notice=order_updated");
     } catch (err) {
       next(err);
     }
