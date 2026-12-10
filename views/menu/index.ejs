@@ -3,22 +3,8 @@
 <section class="hero">
   <div class="hero-text">
     <h1>Fresh groceries &amp; essentials delivered</h1>
-    <p>Pick a category in the top bar or search for Seasoning, Provisions, Vegetables, and Drinks.</p>
+    <p>Pick a category in the top bar or search in the bottom bar for Seasoning, Provisions, Vegetables, and Drinks.</p>
   </div>
-
-  <form action="/" method="GET" class="search-bar">
-    <% if (selectedCategory && selectedCategory !== "All") { %>
-      <input type="hidden" name="category" value="<%= selectedCategory %>" />
-    <% } %>
-    <input
-      type="text"
-      name="q"
-      placeholder="Search seasoning, provisions, vegetables, drinks..."
-      value="<%= searchQuery %>"
-      aria-label="Search menu items"
-    />
-    <button type="submit" class="btn btn-primary">Search</button>
-  </form>
 </section>
 
 <% if (items.length === 0) { %>
