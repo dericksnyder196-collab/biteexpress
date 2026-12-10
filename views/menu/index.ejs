@@ -73,24 +73,4 @@
   </section>
 <% } %>
 
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const dockToggle = document.getElementById("dockSearchToggle");
-    const searchBar = document.getElementById("menuSearchBar");
-    const searchInput = document.getElementById("menuSearchInput");
-    if (!dockToggle || !searchBar || !searchInput) return;
-
-    dockToggle.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const willOpen = !searchBar.classList.contains("is-open");
-      searchBar.classList.toggle("is-open", willOpen);
-      if (willOpen) {
-        searchBar.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        setTimeout(() => searchInput.focus(), 50);
-      }
-    });
-  });
-</script>
-
 <%- include("../partials/footer") %>
