@@ -32,6 +32,51 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Bottom dock search popover toggle + focus
+  const dockSearchToggle = document.getElementById("dockSearchToggle");
+  const dockSearchPopover = document.getElementById("dockSearchPopover");
+  const dockSearchInput = document.getElementById("dockSearchInput");
+  const dockSearchClose = document.getElementById("dockSearchClose");
+
+  if (dockSearchToggle && dockSearchPopover && dockSearchInput) {
+    const isSearchOpen = () => dockSearchPopover.classList.contains("is-open");
+
+    const setSearchOpen = (open) => {
+      dockSearchPopover.classList.toggle("is-open", open);
+      dockSearchPopover.setAttribute("aria-hidden", String(!open));
+      dockSearchToggle.setAttribute("aria-expanded", String(open));
+      if (open) {
+        setTimeout(() => dockSearchInput.focus(), 0);
+      }
+    };
+
+    dockSearchToggle.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setSearchOpen(!isSearchOpen());
+    });
+
+    if (dockSearchClose) {
+      dockSearchClose.addEventListener("click", (e) => {
+        e.preventDefault();
+        setSearchOpen(false);
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!isSearchOpen()) return;
+      if (!dockSearchPopover.contains(e.target) && !dockSearchToggle.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isSearchOpen()) {
+        setSearchOpen(false);
+      }
+    });
+  }
+
   // Admin mobile Gemini-style dropdown toggle
   const sidebar = document.getElementById("adminSidebar");
   const toggleBtn = document.getElementById("geminiMobileTrigger");
