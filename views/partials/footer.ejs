@@ -1,7 +1,7 @@
 </main>
 
   <% if (typeof hideTopNav === "undefined" || !hideTopNav) { %>
-    <div class="dock-search-popover" id="dockSearchPopover" aria-hidden="true">
+    <div class="dock-search-popover" id="dockSearchPopover" style="display: none;" aria-hidden="true">
       <form action="/" method="GET" class="dock-search-form" role="search">
         <% if (typeof selectedCategory !== "undefined" && selectedCategory && selectedCategory !== "All") { %>
           <input type="hidden" name="category" value="<%= selectedCategory %>" />
@@ -116,22 +116,23 @@
         const closeBtn = document.getElementById("dockSearchClose");
         if (!toggleBtn || !popover || !input) return;
 
+        function isOpen() {
+          return popover.style.display === "block";
+        }
+
         function setSearchOpen(open) {
-          popover.classList.toggle("is-open", open);
+          popover.style.display = open ? "block" : "none";
           popover.setAttribute("aria-hidden", String(!open));
           toggleBtn.setAttribute("aria-expanded", String(open));
           if (open) {
-            setTimeout(() => {
-              input.focus();
-            }, 10);
+            input.focus();
           }
         }
 
         toggleBtn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
-          const willOpen = !popover.classList.contains("is-open");
-          setSearchOpen(willOpen);
+          setSearchOpen(!isOpen());
         });
 
         if (closeBtn) {
@@ -142,14 +143,14 @@
         }
 
         document.addEventListener("click", function (e) {
-          if (!popover.classList.contains("is-open")) return;
+          if (!isOpen()) return;
           if (!popover.contains(e.target) && !toggleBtn.contains(e.target)) {
             setSearchOpen(false);
           }
         });
 
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && popover.classList.contains("is-open")) {
+          if (e.key === "Escape" && isOpen()) {
             setSearchOpen(false);
           }
         });
