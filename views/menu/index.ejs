@@ -7,6 +7,29 @@
   </div>
 </section>
 
+<section
+  class="menu-search-drawer <%= (typeof searchQuery !== 'undefined' && searchQuery) ? 'is-open' : '' %>"
+  id="menuSearchBar"
+>
+  <form action="/" method="GET" class="search-bar menu-search-form" role="search">
+    <% if (typeof selectedCategory !== "undefined" && selectedCategory && selectedCategory !== "All") { %>
+      <input type="hidden" name="category" value="<%= selectedCategory %>" />
+    <% } %>
+    <input
+      type="text"
+      name="q"
+      id="menuSearchInput"
+      placeholder="Search seasoning, provisions, vegetables, drinks..."
+      value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+      aria-label="Search menu items"
+    />
+    <button type="submit" class="btn btn-primary">Search</button>
+    <% if (typeof searchQuery !== "undefined" && searchQuery) { %>
+      <a href="/" class="btn btn-outline">Clear</a>
+    <% } %>
+  </form>
+</section>
+
 <% if (items.length === 0) { %>
   <div class="empty-state">
     <h2>No items found</h2>
@@ -49,5 +72,25 @@
     <% }) %>
   </section>
 <% } %>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dockToggle = document.getElementById("dockSearchToggle");
+    const searchBar = document.getElementById("menuSearchBar");
+    const searchInput = document.getElementById("menuSearchInput");
+    if (!dockToggle || !searchBar || !searchInput) return;
+
+    dockToggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !searchBar.classList.contains("is-open");
+      searchBar.classList.toggle("is-open", willOpen);
+      if (willOpen) {
+        searchBar.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        setTimeout(() => searchInput.focus(), 50);
+      }
+    });
+  });
+</script>
 
 <%- include("../partials/footer") %>

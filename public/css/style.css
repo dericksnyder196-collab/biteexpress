@@ -1401,3 +1401,15 @@ body.auth-body {
     font-size: 0.9rem;
   }
 }
+.menu-search-drawer {
+  display: none;
+  margin-bottom: 1.25rem;
+}
+
+.menu-search-drawer.is-open {
+  display: block;
+}
+
+.menu-search-form {
+  max-width: 100%;
+}
