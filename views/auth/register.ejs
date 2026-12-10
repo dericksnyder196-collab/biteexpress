@@ -1,69 +1,271 @@
 <%- include("../partials/authHeader") %>
 
-<section class="auth-card">
-  <h1>Create Account</h1>
-  <p class="muted">Join BiteExpress to order meals in seconds.</p>
+<%
+  const currentLang = typeof lang !== "undefined" && ["en", "rw", "fr"].includes(lang) ? lang : "en";
+  const copy = {
+    en: {
+      heading: "Create Account",
+      sub: "Join BiteExpress to order groceries & meals in seconds.",
+      fullNameLabel: "Full Name",
+      fullNamePlaceholder: "e.g. Jean Bosco Mugisha",
+      identifierLabel: "Email or Rwanda Phone (MTN / Airtel)",
+      identifierPlaceholder: "you@example.com or 078XXXXXXX",
+      passwordLabel: "Password (at least 10 characters)",
+      confirmLabel: "Confirm Password",
+      show: "Show",
+      hide: "Hide",
+      strengthDefault: "Use 10+ characters (a passphrase works best)",
+      referralLabel: "Referral or Promo Code (Optional)",
+      referralPlaceholder: "e.g. KIGALI10",
+      termsPrefix: "I agree to the",
+      termsLink: "Terms of Service",
+      privacyAnd: "and",
+      privacyLink: "Privacy Policy",
+      submit: "Create Account",
+      submitting: "Creating account...",
+      orDivider: "or sign up with",
+      hasAccount: "Already have an account?",
+      signIn: "Sign in",
+      backMenu: "Back to Food Menu",
+    },
+    rw: {
+      heading: "Fungura Konti",
+      sub: "Iyandikishe kuri BiteExpress utumize ibiribwa mu masegonda make.",
+      fullNameLabel: "Amazina Yombi",
+      fullNamePlaceholder: "Urugero: Jean Bosco Mugisha",
+      identifierLabel: "Imeli cyangwa Telefone (MTN / Airtel)",
+      identifierPlaceholder: "you@example.com cyangwa 078XXXXXXX",
+      passwordLabel: "Ijambobanga (byibura inyuguti 10)",
+      confirmLabel: "Emeza Ijambobanga",
+      show: "Erekana",
+      hide: "Hisha",
+      strengthDefault: "Koresha byibura inyuguti 10",
+      referralLabel: "Kode y'ubutumire cyangwa poromosiyo (Si itegeko)",
+      referralPlaceholder: "Urugero: KIGALI10",
+      termsPrefix: "Nemeye",
+      termsLink: "Amategeko n'Amabwiriza",
+      privacyAnd: "na",
+      privacyLink: "Politiki y'Ibanga",
+      submit: "Fungura Konti",
+      submitting: "Konti irimo gufungurwa...",
+      orDivider: "cyangwa iyandikishe ukoresheje",
+      hasAccount: "Usanganywe konti?",
+      signIn: "Injira",
+      backMenu: "Subira ku rutonde rw'ibiribwa",
+    },
+    fr: {
+      heading: "Créer un compte",
+      sub: "Rejoignez BiteExpress pour commander vos courses et repas en quelques secondes.",
+      fullNameLabel: "Nom complet",
+      fullNamePlaceholder: "ex. Jean Bosco Mugisha",
+      identifierLabel: "E-mail ou téléphone Rwanda (MTN / Airtel)",
+      identifierPlaceholder: "vous@exemple.com ou 078XXXXXXX",
+      passwordLabel: "Mot de passe (10 caractères minimum)",
+      confirmLabel: "Confirmer le mot de passe",
+      show: "Afficher",
+      hide: "Masquer",
+      strengthDefault: "Utilisez 10+ caractères (une phrase secrète est idéale)",
+      referralLabel: "Code parrainage ou promo (Optionnel)",
+      referralPlaceholder: "ex. KIGALI10",
+      termsPrefix: "J'accepte les",
+      termsLink: "Conditions d'utilisation",
+      privacyAnd: "et la",
+      privacyLink: "Politique de confidentialité",
+      submit: "Créer un compte",
+      submitting: "Création du compte...",
+      orDivider: "ou s'inscrire avec",
+      hasAccount: "Vous avez déjà un compte ?",
+      signIn: "Se connecter",
+      backMenu: "Retour au menu",
+    },
+  }[currentLang];
+%>
+
+<section class="auth-card" aria-labelledby="authRegisterHeading">
+  <div class="auth-top-bar">
+    <span class="auth-badge">BiteExpress</span>
+    <nav class="auth-lang-switch" aria-label="Language">
+      <a href="/auth/register?lang=en" class="<%= currentLang === 'en' ? 'active' : '' %>">EN</a>
+      <a href="/auth/register?lang=rw" class="<%= currentLang === 'rw' ? 'active' : '' %>">RW</a>
+      <a href="/auth/register?lang=fr" class="<%= currentLang === 'fr' ? 'active' : '' %>">FR</a>
+    </nav>
+  </div>
+
+  <h1 id="authRegisterHeading"><%= copy.heading %></h1>
+  <p class="muted"><%= copy.sub %></p>
 
   <% if (error) { %>
-    <div class="alert alert-error"><%= error %></div>
+    <div class="alert alert-error" role="alert"><%= error %></div>
   <% } %>
 
-  <form action="/auth/register" method="POST" class="stack-form">
+  <form
+    action="/auth/register"
+    method="POST"
+    class="stack-form js-auth-form"
+    novalidate
+  >
+    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" />
+    <input type="hidden" name="lang" value="<%= currentLang %>" />
+
     <div class="form-group">
-      <label for="fullName">Full Name</label>
+      <label for="fullName"><%= copy.fullNameLabel %></label>
       <input
         type="text"
         id="fullName"
         name="fullName"
-        value="<%= formData.fullName %>"
+        value="<%= (formData && formData.fullName) || '' %>"
+        placeholder="<%= copy.fullNamePlaceholder %>"
         minlength="2"
         maxlength="100"
         required
         autocomplete="name"
+        data-validate="fullName"
+      />
+      <small class="field-error" id="fullNameError" aria-live="polite"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="identifier"><%= copy.identifierLabel %></label>
+      <input
+        type="text"
+        id="identifier"
+        name="identifier"
+        value="<%= (formData && (formData.identifier || formData.email)) || '' %>"
+        placeholder="<%= copy.identifierPlaceholder %>"
+        required
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        data-validate="identifier"
+      />
+      <small class="field-error" id="identifierError" aria-live="polite"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="password"><%= copy.passwordLabel %></label>
+      <div class="password-input-wrap">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="••••••••••"
+          minlength="10"
+          maxlength="72"
+          required
+          autocomplete="new-password"
+          data-validate="newPassword"
+        />
+        <button
+          type="button"
+          class="password-toggle-btn js-toggle-password"
+          data-target="password"
+          data-show-text="<%= copy.show %>"
+          data-hide-text="<%= copy.hide %>"
+          aria-label="<%= copy.show %>"
+          aria-pressed="false"
+        >
+          <%= copy.show %>
+        </button>
+      </div>
+
+      <div class="strength-meter" aria-hidden="true">
+        <div class="strength-meter-bar" id="passwordStrengthBar"></div>
+      </div>
+      <small class="strength-label" id="passwordStrengthText" aria-live="polite">
+        <%= copy.strengthDefault %>
+      </small>
+      <small class="field-error" id="passwordError" aria-live="polite"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="confirmPassword"><%= copy.confirmLabel %></label>
+      <div class="password-input-wrap">
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          placeholder="••••••••••"
+          minlength="10"
+          maxlength="72"
+          required
+          autocomplete="new-password"
+          data-validate="confirmPassword"
+        />
+        <button
+          type="button"
+          class="password-toggle-btn js-toggle-password"
+          data-target="confirmPassword"
+          data-show-text="<%= copy.show %>"
+          data-hide-text="<%= copy.hide %>"
+          aria-label="<%= copy.show %>"
+          aria-pressed="false"
+        >
+          <%= copy.show %>
+        </button>
+      </div>
+      <small class="field-error" id="confirmPasswordError" aria-live="polite"></small>
+    </div>
+
+    <div class="form-group">
+      <label for="referralCode"><%= copy.referralLabel %></label>
+      <input
+        type="text"
+        id="referralCode"
+        name="referralCode"
+        value="<%= (formData && formData.referralCode) || '' %>"
+        placeholder="<%= copy.referralPlaceholder %>"
+        maxlength="32"
+        autocapitalize="characters"
+        autocomplete="off"
       />
     </div>
 
     <div class="form-group">
-      <label for="email">Email Address</label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        value="<%= formData.email %>"
-        required
-        autocomplete="email"
-      />
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          id="acceptTerms"
+          name="acceptTerms"
+          required
+          <%= formData && formData.acceptTerms ? "checked" : "" %>
+          data-validate="checkbox"
+        />
+        <span>
+          <%= copy.termsPrefix %>
+          <a href="/terms" target="_blank" rel="noopener noreferrer"><%= copy.termsLink %></a>
+          <%= copy.privacyAnd %>
+          <a href="/privacy" target="_blank" rel="noopener noreferrer"><%= copy.privacyLink %></a>.
+        </span>
+      </label>
+      <small class="field-error" id="acceptTermsError" aria-live="polite"></small>
     </div>
 
-    <div class="form-group">
-      <label for="password">Password (min 8 characters)</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        minlength="8"
-        required
-        autocomplete="new-password"
-      />
-    </div>
-
-    <div class="form-group">
-      <label for="confirmPassword">Confirm Password</label>
-      <input
-        type="password"
-        id="confirmPassword"
-        name="confirmPassword"
-        minlength="8"
-        required
-        autocomplete="new-password"
-      />
-    </div>
-
-    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    <button
+      type="submit"
+      class="btn btn-primary btn-block js-submit-btn"
+      data-loading-text="<%= copy.submitting %>"
+    >
+      <%= copy.submit %>
+    </button>
   </form>
 
+  <div class="auth-divider"><span><%= copy.orDivider %></span></div>
+
+  <div class="social-auth-grid">
+    <a href="/auth/google" class="btn btn-outline social-btn" aria-label="Sign up with Google">
+      Google
+    </a>
+    <a href="/auth/apple" class="btn btn-outline social-btn" aria-label="Sign up with Apple">
+      Apple
+    </a>
+  </div>
+
   <p class="auth-switch">
-    Already have an account? <a href="/auth/login">Sign in</a>
+    <%= copy.hasAccount %>
+    <a href="/auth/login?lang=<%= currentLang %>"><%= copy.signIn %></a>
+  </p>
+  <p class="auth-switch">
+    <a href="/">&larr; <%= copy.backMenu %></a>
   </p>
 </section>
 

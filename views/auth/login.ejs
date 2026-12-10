@@ -1,47 +1,197 @@
 <%- include("../partials/authHeader") %>
 
-<section class="auth-card">
-  <h1>Sign In</h1>
-  <p class="muted">Enter your credentials to access BiteExpress.</p>
+<%
+  const currentLang = typeof lang !== "undefined" && ["en", "rw", "fr"].includes(lang) ? lang : "en";
+  const copy = {
+    en: {
+      heading: "Sign In",
+      sub: "Order fresh groceries & meals fast on BiteExpress.",
+      identifierLabel: "Email or Rwanda Phone (MTN / Airtel)",
+      identifierPlaceholder: "you@example.com or 078XXXXXXX",
+      passwordLabel: "Password",
+      show: "Show",
+      hide: "Hide",
+      remember: "Remember me for 30 days",
+      forgot: "Forgot password?",
+      submit: "Sign In",
+      submitting: "Signing in...",
+      otpLink: "Sign in with a one-time code (OTP)",
+      guestBtn: "Continue as Guest",
+      orDivider: "or continue with",
+      noAccount: "Don't have an account?",
+      createAccount: "Create an account",
+      backMenu: "Back to Food Menu",
+    },
+    rw: {
+      heading: "Injira",
+      sub: "Tumiza ibiribwa byiza kandi byihuse kuri BiteExpress.",
+      identifierLabel: "Imeli cyangwa Telefone (MTN / Airtel)",
+      identifierPlaceholder: "you@example.com cyangwa 078XXXXXXX",
+      passwordLabel: "Ijambobanga",
+      show: "Erekana",
+      hide: "Hisha",
+      remember: "Nyibuka mu minsi 30",
+      forgot: "Wibagiwe ijambobanga?",
+      submit: "Injira",
+      submitting: "Tegereza...",
+      otpLink: "Injira ukoresheje kode y'akanya gato (OTP)",
+      guestBtn: "Komeza utiyandikishije (Guest)",
+      orDivider: "cyangwa komeza ukoresheje",
+      noAccount: "Nta konti ufite?",
+      createAccount: "Fungura konti",
+      backMenu: "Subira ku rutonde rw'ibiribwa",
+    },
+    fr: {
+      heading: "Connexion",
+      sub: "Commandez vos courses et repas rapidement sur BiteExpress.",
+      identifierLabel: "E-mail ou téléphone Rwanda (MTN / Airtel)",
+      identifierPlaceholder: "vous@exemple.com ou 078XXXXXXX",
+      passwordLabel: "Mot de passe",
+      show: "Afficher",
+      hide: "Masquer",
+      remember: "Se souvenir de moi (30 jours)",
+      forgot: "Mot de passe oublié ?",
+      submit: "Se connecter",
+      submitting: "Connexion...",
+      otpLink: "Connexion par code à usage unique (OTP)",
+      guestBtn: "Continuer en tant qu'invité",
+      orDivider: "ou continuer avec",
+      noAccount: "Pas encore de compte ?",
+      createAccount: "Créer un compte",
+      backMenu: "Retour au menu",
+    },
+  }[currentLang];
+%>
 
-  <% if (error) { %>
-    <div class="alert alert-error"><%= error %></div>
+<section class="auth-card" aria-labelledby="authLoginHeading">
+  <div class="auth-top-bar">
+    <span class="auth-badge">BiteExpress</span>
+    <nav class="auth-lang-switch" aria-label="Language">
+      <a href="/auth/login?lang=en" class="<%= currentLang === 'en' ? 'active' : '' %>">EN</a>
+      <a href="/auth/login?lang=rw" class="<%= currentLang === 'rw' ? 'active' : '' %>">RW</a>
+      <a href="/auth/login?lang=fr" class="<%= currentLang === 'fr' ? 'active' : '' %>">FR</a>
+    </nav>
+  </div>
+
+  <h1 id="authLoginHeading"><%= copy.heading %></h1>
+  <p class="muted"><%= copy.sub %></p>
+
+  <% if (typeof success !== "undefined" && success) { %>
+    <div class="alert alert-success" role="status"><%= success %></div>
   <% } %>
 
-  <form action="/auth/login" method="POST" class="stack-form">
+  <% if (error) { %>
+    <div class="alert alert-error" role="alert"><%= error %></div>
+  <% } %>
+
+  <form
+    action="/auth/login"
+    method="POST"
+    class="stack-form js-auth-form"
+    novalidate
+  >
+    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" />
+    <input type="hidden" name="lang" value="<%= currentLang %>" />
+
     <div class="form-group">
-      <label for="email">Email Address</label>
+      <label for="identifier"><%= copy.identifierLabel %></label>
       <input
-        type="email"
-        id="email"
-        name="email"
-        value="<%= formData.email %>"
-        placeholder="you@example.com"
+        type="text"
+        id="identifier"
+        name="identifier"
+        value="<%= (formData && (formData.identifier || formData.email)) || '' %>"
+        placeholder="<%= copy.identifierPlaceholder %>"
         required
-        autocomplete="email"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        data-validate="identifier"
       />
+      <small class="field-error" id="identifierError" aria-live="polite"></small>
     </div>
 
     <div class="form-group">
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        placeholder="••••••••"
-        required
-        autocomplete="current-password"
-      />
+      <div class="label-row">
+        <label for="password"><%= copy.passwordLabel %></label>
+        <a href="/auth/forgot-password?lang=<%= currentLang %>" class="auth-inline-link">
+          <%= copy.forgot %>
+        </a>
+      </div>
+      <div class="password-input-wrap">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="••••••••••"
+          required
+          autocomplete="current-password"
+          data-validate="required"
+        />
+        <button
+          type="button"
+          class="password-toggle-btn js-toggle-password"
+          data-target="password"
+          data-show-text="<%= copy.show %>"
+          data-hide-text="<%= copy.hide %>"
+          aria-label="<%= copy.show %>"
+          aria-pressed="false"
+        >
+          <%= copy.show %>
+        </button>
+      </div>
+      <small class="field-error" id="passwordError" aria-live="polite"></small>
     </div>
 
-    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    <div class="form-row-between">
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          name="rememberMe"
+          <%= formData && formData.rememberMe ? "checked" : "" %>
+        />
+        <span><%= copy.remember %></span>
+      </label>
+    </div>
+
+    <button
+      type="submit"
+      class="btn btn-primary btn-block js-submit-btn"
+      data-loading-text="<%= copy.submitting %>"
+    >
+      <%= copy.submit %>
+    </button>
   </form>
 
+  <div class="auth-alt-actions">
+    <a href="/auth/otp?lang=<%= currentLang %>" class="btn btn-outline btn-block">
+      <%= copy.otpLink %>
+    </a>
+
+    <form action="/auth/guest" method="POST" class="inline-block-form">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>" />
+      <button type="submit" class="btn btn-ghost btn-block">
+        <%= copy.guestBtn %>
+      </button>
+    </form>
+  </div>
+
+  <div class="auth-divider"><span><%= copy.orDivider %></span></div>
+
+  <div class="social-auth-grid">
+    <a href="/auth/google" class="btn btn-outline social-btn" aria-label="Continue with Google">
+      Google
+    </a>
+    <a href="/auth/apple" class="btn btn-outline social-btn" aria-label="Continue with Apple">
+      Apple
+    </a>
+  </div>
+
   <p class="auth-switch">
-    Don't have an account? <a href="/auth/register">Create an account</a>
+    <%= copy.noAccount %>
+    <a href="/auth/register?lang=<%= currentLang %>"><%= copy.createAccount %></a>
   </p>
   <p class="auth-switch">
-    <a href="/">&larr; Back to Food Menu</a>
+    <a href="/">&larr; <%= copy.backMenu %></a>
   </p>
 </section>
 

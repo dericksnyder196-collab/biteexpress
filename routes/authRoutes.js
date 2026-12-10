@@ -1,49 +1,57 @@
 const express = require("express");
 const router = express.Router();
 const authController = require("../controllers/authController");
+const {
+  ensureCsrfToken,
+  verifyCsrfToken,
+  authRateLimiter,
+  otpRateLimiter,
+} = require("../middlewares/authSecurity");
 
-const authAttempts = new Map();
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 15;
-
-function authRateLimiter(req, res, next) {
-  const ip = req.ip || req.socket.remoteAddress || "unknown";
-  const now = Date.now();
-  const record = authAttempts.get(ip);
-
-  if (!record || now - record.windowStart > WINDOW_MS) {
-    authAttempts.set(ip, { count: 1, windowStart: now });
-    return next();
-  }
-
-  record.count += 1;
-  if (record.count > MAX_ATTEMPTS) {
-    return res.status(429).render("error", {
-      title: "Too Many Attempts | BiteExpress",
-      message: "Too many authentication attempts. Please wait 15 minutes and try again.",
-      statusCode: 429,
-    });
-  }
-
-  return next();
-}
+// Attach a per-session CSRF token to every auth view
+router.use(ensureCsrfToken);
 
 // GET & POST /auth/login
 router.get("/login", authController.renderLogin);
-router.post("/login", authRateLimiter, authController.login);
+router.post("/login", authRateLimiter, verifyCsrfToken, authController.login);
 
-// GET & POST /auth/2fa/setup & /auth/2fa/verify (Google Authenticator TOTP)
+// GET & POST /auth/2fa/setup & /auth/2fa/verify (Authenticator TOTP)
 router.get("/2fa/setup", authController.render2faSetup);
-router.post("/2fa/setup", authRateLimiter, authController.confirm2faSetup);
+router.post("/2fa/setup", authRateLimiter, verifyCsrfToken, authController.confirm2faSetup);
 router.get("/2fa/verify", authController.render2faVerify);
-router.post("/2fa/verify", authRateLimiter, authController.verify2faLogin);
+router.post("/2fa/verify", authRateLimiter, verifyCsrfToken, authController.verify2faLogin);
 
 // GET & POST /auth/register
 router.get("/register", authController.renderRegister);
-router.post("/register", authRateLimiter, authController.register);
+router.post("/register", authRateLimiter, verifyCsrfToken, authController.register);
 
-// GET & POST /auth/logout
+// Passwordless OTP Login (Email or Rwanda SMS)
+router.get("/otp", authController.renderOtpLogin);
+router.post("/otp/request", otpRateLimiter, verifyCsrfToken, authController.requestOtpLogin);
+router.post("/otp/verify", authRateLimiter, verifyCsrfToken, authController.verifyOtpLogin);
+
+// Forgot & Reset Password (single-use expiring tokens, non-enumerating response)
+router.get("/forgot-password", authController.renderForgotPassword);
+router.post(
+  "/forgot-password",
+  otpRateLimiter,
+  verifyCsrfToken,
+  authController.requestPasswordReset
+);
+router.get("/reset-password", authController.renderResetPassword);
+router.post(
+  "/reset-password",
+  authRateLimiter,
+  verifyCsrfToken,
+  authController.resetPassword
+);
+
+// Guest Checkout Handoff (preserves cart and routes directly to checkout/order flow)
+router.post("/guest", verifyCsrfToken, authController.continueAsGuest);
+
+// Logout (current session & all devices)
 router.get("/logout", authController.logout);
-router.post("/logout", authController.logout);
+router.post("/logout", verifyCsrfToken, authController.logout);
+router.post("/logout-all", verifyCsrfToken, authController.logoutAllDevices);
 
 module.exports = router;
