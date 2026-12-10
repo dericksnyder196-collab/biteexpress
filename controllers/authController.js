@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const QRCode = require("qrcode");
 const { generateSecret, generateURI, verify } = require("otplib");
@@ -5,6 +6,7 @@ const User = require("../models/User");
 const {
   normalizeRwandaPhone,
   normalizeEmail,
+  hashToken,
   getClientIp,
 } = require("../middlewares/authSecurity");
 
@@ -12,11 +14,15 @@ const SALT_ROUNDS = 12;
 const ISSUER_NAME = "BiteExpress";
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
+const OTP_TTL_MINUTES = 10;
+const RESET_TTL_MINUTES = 30;
 const SUPPORTED_LANGS = new Set(["en", "rw", "fr"]);
 
-// Precomputed dummy hash so missing-user logins take the same CPU time as real comparisons
-const DUMMY_BCRYPT_HASH =
-  "$2b$12$C6UzMDM.H6dfI/f/IKxGhu6U3d9b8R4s/kE.J7w5z9v0Q2m4n6p8K";
+// Runtime-generated fallback hash so missing-user logins take comparable CPU time
+const DUMMY_BCRYPT_HASH = bcrypt.hashSync(
+  crypto.randomBytes(24).toString("hex"),
+  SALT_ROUNDS
+);
 
 const COMMON_PASSWORDS = new Set([
   "12345678",
@@ -61,6 +67,14 @@ function getSafeLanguage(rawLang, fallback = "en") {
   return fallback;
 }
 
+function generateSixDigitOtp() {
+  return String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+}
+
+function generateResetToken() {
+  return crypto.randomBytes(32).toString("hex");
+}
+
 async function safeAuditLog(payload) {
   try {
     if (typeof User.logAuthEvent === "function") {
@@ -103,7 +117,7 @@ function finalizeSessionLogin(req, res, next, user, options = {}) {
     if (rememberMe) {
       req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30; // 30 days
     } else {
-      req.session.cookie.expires = false; // Session-only until browser closes
+      req.session.cookie.expires = false;
     }
 
     try {
@@ -132,7 +146,10 @@ const authController = {
     res.render("auth/login", {
       title: "Sign In | BiteExpress",
       error: null,
-      success: req.query.reset === "1" ? "Password updated. Sign in with your new password." : null,
+      success:
+        req.query.reset === "1"
+          ? "Password updated. Sign in with your new password."
+          : null,
       lang,
       formData: { identifier: "", rememberMe: false },
     });
@@ -146,8 +163,10 @@ const authController = {
           : typeof req.body.email === "string"
           ? req.body.email
           : "";
-      const password = typeof req.body.password === "string" ? req.body.password : "";
-      const rememberMe = req.body.rememberMe === "on" || req.body.rememberMe === "true";
+      const password =
+        typeof req.body.password === "string" ? req.body.password : "";
+      const rememberMe =
+        req.body.rememberMe === "on" || req.body.rememberMe === "true";
       const lang = getSafeLanguage(req.body.lang);
       const ipAddress = getClientIp(req);
       const userAgent = req.get("user-agent") || "";
@@ -187,7 +206,6 @@ const authController = {
           ? await User.findByEmail(parsed.value)
           : await User.findByPhone(parsed.value);
 
-      // Check active account lockout before comparing password
       if (user && user.lockout_until && new Date(user.lockout_until) > new Date()) {
         await safeAuditLog({
           userId: user.id,
@@ -206,7 +224,6 @@ const authController = {
         });
       }
 
-      // Enforce 72-byte limit matching bcrypt specification
       const withinByteLimit = Buffer.byteLength(password, "utf8") <= 72;
       const hashToVerify =
         user && user.password_hash ? user.password_hash : DUMMY_BCRYPT_HASH;
@@ -251,7 +268,6 @@ const authController = {
         userAgent,
       });
 
-      // Require 2FA for admins or any customer who enabled TOTP
       if (user.role === "admin" || user.totp_enabled) {
         req.session.pending2fa = {
           userId: user.id,
@@ -323,7 +339,9 @@ const authController = {
       }
 
       const cleanCode =
-        typeof req.body.token === "string" ? req.body.token.replace(/\s+/g, "") : "";
+        typeof req.body.token === "string"
+          ? req.body.token.replace(/\s+/g, "")
+          : "";
       if (!/^\d{6}$/.test(cleanCode)) {
         const otpauthUri = generateURI({
           issuer: ISSUER_NAME,
@@ -346,7 +364,9 @@ const authController = {
       });
 
       const isValid =
-        typeof result === "boolean" ? result : Boolean(result && result.valid);
+        typeof result === "boolean"
+          ? result
+          : Boolean(result && result.valid);
       if (!isValid) {
         const otpauthUri = generateURI({
           issuer: ISSUER_NAME,
@@ -398,7 +418,9 @@ const authController = {
       }
 
       const cleanCode =
-        typeof req.body.token === "string" ? req.body.token.replace(/\s+/g, "") : "";
+        typeof req.body.token === "string"
+          ? req.body.token.replace(/\s+/g, "")
+          : "";
       if (!/^\d{6}$/.test(cleanCode)) {
         return res.status(400).render("auth/twoFactorVerify", {
           title: "Two-Factor Verification | BiteExpress",
@@ -412,7 +434,9 @@ const authController = {
       });
 
       const isValid =
-        typeof result === "boolean" ? result : Boolean(result && result.valid);
+        typeof result === "boolean"
+          ? result
+          : Boolean(result && result.valid);
       if (!isValid) {
         await safeAuditLog({
           userId: user.id,
@@ -560,7 +584,8 @@ const authController = {
       if (existingUser) {
         return res.status(409).render("auth/register", {
           title: "Create Account | BiteExpress",
-          error: "Unable to create an account with those details. Try signing in instead.",
+          error:
+            "Unable to create an account with those details. Try signing in instead.",
           lang,
           formData,
         });
@@ -591,6 +616,238 @@ const authController = {
     } catch (err) {
       next(err);
     }
+  },
+
+  renderOtpLogin(req, res) {
+    if (req.session && req.session.user) {
+      return res.redirect("/");
+    }
+    const lang = getSafeLanguage(req.query.lang);
+    return res.render("auth/login", {
+      title: "One-Time Code Sign In | BiteExpress",
+      error: null,
+      success: "Enter your email or Rwandan phone number on Sign In or request an OTP code.",
+      lang,
+      formData: { identifier: "", rememberMe: false },
+    });
+  },
+
+  async requestOtpLogin(req, res, next) {
+    try {
+      const rawIdentifier =
+        typeof req.body.identifier === "string" ? req.body.identifier.trim() : "";
+      const parsed = parseIdentifier(rawIdentifier);
+
+      if (parsed && typeof User.createAuthChallenge === "function") {
+        const user =
+          parsed.type === "email"
+            ? await User.findByEmail(parsed.value)
+            : await User.findByPhone(parsed.value);
+
+        const code = generateSixDigitOtp();
+        await User.createAuthChallenge({
+          userId: user ? user.id : null,
+          channel: parsed.type === "email" ? "email_otp" : "sms_otp",
+          destination: parsed.value,
+          tokenHash: hashToken(code),
+          ttlMinutes: OTP_TTL_MINUTES,
+        });
+
+        await safeAuditLog({
+          userId: user ? user.id : null,
+          identifierAttempted: parsed.value,
+          eventType: "otp_requested",
+          success: true,
+          ipAddress: getClientIp(req),
+          userAgent: req.get("user-agent") || "",
+        });
+      }
+
+      return res.redirect("/auth/login");
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async verifyOtpLogin(req, res, next) {
+    try {
+      const rawIdentifier =
+        typeof req.body.identifier === "string" ? req.body.identifier.trim() : "";
+      const code =
+        typeof req.body.code === "string" ? req.body.code.replace(/\s+/g, "") : "";
+      const parsed = parseIdentifier(rawIdentifier);
+
+      if (!parsed || !/^\d{6}$/.test(code) || typeof User.verifyAndConsumeChallenge !== "function") {
+        return res.redirect("/auth/login");
+      }
+
+      const check = await User.verifyAndConsumeChallenge({
+        channel: parsed.type === "email" ? "email_otp" : "sms_otp",
+        destination: parsed.value,
+        tokenHash: hashToken(code),
+      });
+
+      if (!check.valid) {
+        return res.redirect("/auth/login");
+      }
+
+      const user =
+        parsed.type === "email"
+          ? await User.findByEmail(parsed.value)
+          : await User.findByPhone(parsed.value);
+
+      if (!user) {
+        return res.redirect("/auth/login");
+      }
+
+      if (typeof User.markVerified === "function") {
+        await User.markVerified(user.id, parsed.type);
+      }
+
+      return finalizeSessionLogin(req, res, next, user, { rememberMe: false });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  renderForgotPassword(req, res) {
+    const lang = getSafeLanguage(req.query.lang);
+    return res.render("auth/login", {
+      title: "Reset Password | BiteExpress",
+      error: null,
+      success: "If an account exists for your email or phone, we can send a single-use reset token.",
+      lang,
+      formData: { identifier: "", rememberMe: false },
+    });
+  },
+
+  async requestPasswordReset(req, res, next) {
+    try {
+      const rawIdentifier =
+        typeof req.body.identifier === "string" ? req.body.identifier.trim() : "";
+      const parsed = parseIdentifier(rawIdentifier);
+
+      if (parsed && typeof User.createAuthChallenge === "function") {
+        const user =
+          parsed.type === "email"
+            ? await User.findByEmail(parsed.value)
+            : await User.findByPhone(parsed.value);
+
+        if (user) {
+          const rawToken = generateResetToken();
+          await User.createAuthChallenge({
+            userId: user.id,
+            channel: "password_reset",
+            destination: parsed.value,
+            tokenHash: hashToken(rawToken),
+            ttlMinutes: RESET_TTL_MINUTES,
+          });
+        }
+
+        await safeAuditLog({
+          userId: user ? user.id : null,
+          identifierAttempted: parsed.value,
+          eventType: "password_reset_requested",
+          success: true,
+          ipAddress: getClientIp(req),
+          userAgent: req.get("user-agent") || "",
+        });
+      }
+
+      return res.redirect("/auth/login");
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  renderResetPassword(req, res) {
+    const lang = getSafeLanguage(req.query.lang);
+    return res.render("auth/login", {
+      title: "Set New Password | BiteExpress",
+      error: null,
+      success: null,
+      lang,
+      formData: { identifier: "", rememberMe: false },
+    });
+  },
+
+  async resetPassword(req, res, next) {
+    try {
+      const rawIdentifier =
+        typeof req.body.identifier === "string" ? req.body.identifier.trim() : "";
+      const rawToken = typeof req.body.token === "string" ? req.body.token.trim() : "";
+      const newPassword =
+        typeof req.body.password === "string" ? req.body.password : "";
+      const parsed = parseIdentifier(rawIdentifier);
+
+      if (
+        !parsed ||
+        !rawToken ||
+        newPassword.length < 10 ||
+        Buffer.byteLength(newPassword, "utf8") > 72 ||
+        COMMON_PASSWORDS.has(newPassword.toLowerCase()) ||
+        typeof User.verifyAndConsumeChallenge !== "function"
+      ) {
+        return res.redirect("/auth/login");
+      }
+
+      const check = await User.verifyAndConsumeChallenge({
+        channel: "password_reset",
+        destination: parsed.value,
+        tokenHash: hashToken(rawToken),
+      });
+
+      if (!check.valid) {
+        return res.redirect("/auth/login");
+      }
+
+      const user =
+        parsed.type === "email"
+          ? await User.findByEmail(parsed.value)
+          : await User.findByPhone(parsed.value);
+
+      if (!user) {
+        return res.redirect("/auth/login");
+      }
+
+      const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+      await User.updatePassword(user.id, passwordHash);
+
+      if (typeof User.revokeAllDeviceSessions === "function") {
+        await User.revokeAllDeviceSessions(user.id);
+      }
+
+      await safeAuditLog({
+        userId: user.id,
+        identifierAttempted: parsed.value,
+        eventType: "password_reset_completed",
+        success: true,
+        ipAddress: getClientIp(req),
+        userAgent: req.get("user-agent") || "",
+      });
+
+      return res.redirect("/auth/login?reset=1");
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  continueAsGuest(req, res, next) {
+    const existingCart = Array.isArray(req.session?.cart) ? req.session.cart : [];
+    const safeReturnTo =
+      req.session?.returnTo &&
+      req.session.returnTo.startsWith("/") &&
+      !req.session.returnTo.startsWith("//") &&
+      !req.session.returnTo.startsWith("/auth")
+        ? req.session.returnTo
+        : "/cart";
+
+    req.session.regenerate((err) => {
+      if (err) return next(err);
+      req.session.isGuest = true;
+      req.session.cart = existingCart;
+      return res.redirect(safeReturnTo);
+    });
   },
 
   async logout(req, res, next) {
