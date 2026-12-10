@@ -1118,12 +1118,17 @@ body.auth-body {
   transform: translateY(-1px);
 }
 
+.dock-search-toggle {
+  padding: 0.5rem 0.65rem;
+}
+
 .dock-search-toggle[aria-expanded="true"] {
   background: rgba(249, 115, 22, 0.18);
   color: var(--primary);
 }
 
 .dock-search-popover {
+  display: none;
   position: fixed;
   bottom: 4.9rem;
   left: 50%;
@@ -1131,6 +1136,10 @@ body.auth-body {
   z-index: 160;
   width: calc(100vw - 1.5rem);
   max-width: 480px;
+}
+
+.dock-search-popover.is-open {
+  display: block;
 }
 
 .dock-search-form {
@@ -1238,6 +1247,10 @@ body.auth-body {
     padding: 0.48rem 0.55rem;
     font-size: 0.78rem;
     gap: 0.3rem;
+  }
+
+  .dock-search-toggle {
+    padding: 0.48rem 0.55rem;
   }
 
   .dock-search-popover {

@@ -1,7 +1,7 @@
 </main>
 
   <% if (typeof hideTopNav === "undefined" || !hideTopNav) { %>
-    <div class="dock-search-popover" id="dockSearchPopover" hidden>
+    <div class="dock-search-popover" id="dockSearchPopover" aria-hidden="true">
       <form action="/" method="GET" class="dock-search-form" role="search">
         <% if (typeof selectedCategory !== "undefined" && selectedCategory && selectedCategory !== "All") { %>
           <input type="hidden" name="category" value="<%= selectedCategory %>" />
@@ -15,13 +15,13 @@
           value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
           aria-label="Search menu items"
         />
-        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <button type="submit" class="btn btn-primary btn-sm">Go</button>
         <button type="button" class="dock-search-close" id="dockSearchClose" aria-label="Close search">&times;</button>
       </form>
     </div>
 
     <nav class="floating-bottom-dock" aria-label="Primary Navigation">
-      <a href="/" class="dock-item" title="Menu">
+      <a href="/" class="dock-item" title="Menu" aria-label="Menu">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
         </svg>
@@ -41,10 +41,9 @@
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
-        <span class="dock-search-label">Search</span>
       </button>
 
-      <a href="/cart" class="dock-item" title="Cart">
+      <a href="/cart" class="dock-item" title="Cart" aria-label="Cart">
         <span class="dock-icon-wrap">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="21" r="1" />
@@ -57,7 +56,7 @@
       </a>
 
       <% if (currentUser) { %>
-        <a href="/orders" class="dock-item" title="My Orders">
+        <a href="/orders" class="dock-item" title="My Orders" aria-label="My Orders">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
@@ -68,7 +67,7 @@
         </a>
 
         <% if (currentUser.role === "admin") { %>
-          <a href="/admin/dashboard" class="dock-item dock-admin" title="Admin Dashboard">
+          <a href="/admin/dashboard" class="dock-item dock-admin" title="Admin Dashboard" aria-label="Admin Dashboard">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1" />
               <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -79,7 +78,7 @@
           </a>
         <% } %>
 
-        <a href="/auth/logout" class="dock-item dock-logout" title="Logout">
+        <a href="/auth/logout" class="dock-item dock-logout" title="Logout" aria-label="Logout">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
             <polyline points="16 17 21 12 16 7" />
@@ -88,7 +87,7 @@
           <span>Logout</span>
         </a>
       <% } else { %>
-        <a href="/auth/login" class="dock-item" title="Login">
+        <a href="/auth/login" class="dock-item" title="Login" aria-label="Login">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
             <polyline points="10 17 15 12 10 7" />
@@ -97,7 +96,7 @@
           <span>Login</span>
         </a>
 
-        <a href="/auth/register" class="dock-item dock-accent" title="Sign Up">
+        <a href="/auth/register" class="dock-item dock-accent" title="Sign Up" aria-label="Sign Up">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
             <circle cx="8.5" cy="7" r="4" />
@@ -117,44 +116,41 @@
         const closeBtn = document.getElementById("dockSearchClose");
         if (!toggleBtn || !popover || !input) return;
 
-        function openSearch() {
-          popover.hidden = false;
-          toggleBtn.setAttribute("aria-expanded", "true");
-          requestAnimationFrame(() => {
-            input.focus();
-          });
-        }
-
-        function closeSearch() {
-          popover.hidden = true;
-          toggleBtn.setAttribute("aria-expanded", "false");
+        function setSearchOpen(open) {
+          popover.classList.toggle("is-open", open);
+          popover.setAttribute("aria-hidden", String(!open));
+          toggleBtn.setAttribute("aria-expanded", String(open));
+          if (open) {
+            setTimeout(() => {
+              input.focus();
+            }, 10);
+          }
         }
 
         toggleBtn.addEventListener("click", function (e) {
+          e.preventDefault();
           e.stopPropagation();
-          if (popover.hidden) {
-            openSearch();
-          } else {
-            closeSearch();
-          }
+          const willOpen = !popover.classList.contains("is-open");
+          setSearchOpen(willOpen);
         });
 
         if (closeBtn) {
-          closeBtn.addEventListener("click", function () {
-            closeSearch();
+          closeBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            setSearchOpen(false);
           });
         }
 
         document.addEventListener("click", function (e) {
-          if (popover.hidden) return;
+          if (!popover.classList.contains("is-open")) return;
           if (!popover.contains(e.target) && !toggleBtn.contains(e.target)) {
-            closeSearch();
+            setSearchOpen(false);
           }
         });
 
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && !popover.hidden) {
-            closeSearch();
+          if (e.key === "Escape" && popover.classList.contains("is-open")) {
+            setSearchOpen(false);
           }
         });
       })();
