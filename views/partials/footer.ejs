@@ -1,6 +1,25 @@
 </main>
 
   <% if (typeof hideTopNav === "undefined" || !hideTopNav) { %>
+    <div class="dock-search-popover" id="dockSearchPopover" hidden>
+      <form action="/" method="GET" class="dock-search-form" role="search">
+        <% if (typeof selectedCategory !== "undefined" && selectedCategory && selectedCategory !== "All") { %>
+          <input type="hidden" name="category" value="<%= selectedCategory %>" />
+        <% } %>
+        <input
+          type="text"
+          name="q"
+          id="dockSearchInput"
+          class="dock-search-input"
+          placeholder="Search seasoning, provisions, vegetables, drinks..."
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+          aria-label="Search menu items"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <button type="button" class="dock-search-close" id="dockSearchClose" aria-label="Close search">&times;</button>
+      </form>
+    </div>
+
     <nav class="floating-bottom-dock" aria-label="Primary Navigation">
       <a href="/" class="dock-item" title="Menu">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9,25 +28,21 @@
         <span>Menu</span>
       </a>
 
-      <form action="/" method="GET" class="dock-search-form" role="search">
-        <% if (typeof selectedCategory !== "undefined" && selectedCategory && selectedCategory !== "All") { %>
-          <input type="hidden" name="category" value="<%= selectedCategory %>" />
-        <% } %>
-        <input
-          type="text"
-          name="q"
-          class="dock-search-input"
-          placeholder="Search items..."
-          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
-          aria-label="Search menu items"
-        />
-        <button type="submit" class="dock-search-btn" title="Search" aria-label="Search">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </button>
-      </form>
+      <button
+        type="button"
+        class="dock-item dock-search-toggle"
+        id="dockSearchToggle"
+        title="Search"
+        aria-label="Search"
+        aria-expanded="false"
+        aria-controls="dockSearchPopover"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <span class="dock-search-label">Search</span>
+      </button>
 
       <a href="/cart" class="dock-item" title="Cart">
         <span class="dock-icon-wrap">
@@ -93,6 +108,57 @@
         </a>
       <% } %>
     </nav>
+
+    <script>
+      (function () {
+        const toggleBtn = document.getElementById("dockSearchToggle");
+        const popover = document.getElementById("dockSearchPopover");
+        const input = document.getElementById("dockSearchInput");
+        const closeBtn = document.getElementById("dockSearchClose");
+        if (!toggleBtn || !popover || !input) return;
+
+        function openSearch() {
+          popover.hidden = false;
+          toggleBtn.setAttribute("aria-expanded", "true");
+          requestAnimationFrame(() => {
+            input.focus();
+          });
+        }
+
+        function closeSearch() {
+          popover.hidden = true;
+          toggleBtn.setAttribute("aria-expanded", "false");
+        }
+
+        toggleBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (popover.hidden) {
+            openSearch();
+          } else {
+            closeSearch();
+          }
+        });
+
+        if (closeBtn) {
+          closeBtn.addEventListener("click", function () {
+            closeSearch();
+          });
+        }
+
+        document.addEventListener("click", function (e) {
+          if (popover.hidden) return;
+          if (!popover.contains(e.target) && !toggleBtn.contains(e.target)) {
+            closeSearch();
+          }
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !popover.hidden) {
+            closeSearch();
+          }
+        });
+      })();
+    </script>
   <% } %>
 
   <footer class="footer">
