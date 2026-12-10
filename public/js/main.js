@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dockSearchPopover.setAttribute("aria-hidden", String(!open));
       dockSearchToggle.setAttribute("aria-expanded", String(open));
       if (open) {
-        setTimeout(() => dockSearchInput.focus(), 0);
+        dockSearchInput.focus();
       }
     };
 

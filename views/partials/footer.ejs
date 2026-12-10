@@ -1,7 +1,7 @@
 </main>
 
   <% if (typeof hideTopNav === "undefined" || !hideTopNav) { %>
-    <div class="dock-search-popover" id="dockSearchPopover" style="display: none;" aria-hidden="true">
+    <div class="dock-search-popover" id="dockSearchPopover" aria-hidden="true">
       <form action="/" method="GET" class="dock-search-form" role="search">
         <% if (typeof selectedCategory !== "undefined" && selectedCategory && selectedCategory !== "All") { %>
           <input type="hidden" name="category" value="<%= selectedCategory %>" />
@@ -107,55 +107,6 @@
         </a>
       <% } %>
     </nav>
-
-    <script>
-      (function () {
-        const toggleBtn = document.getElementById("dockSearchToggle");
-        const popover = document.getElementById("dockSearchPopover");
-        const input = document.getElementById("dockSearchInput");
-        const closeBtn = document.getElementById("dockSearchClose");
-        if (!toggleBtn || !popover || !input) return;
-
-        function isOpen() {
-          return popover.style.display === "block";
-        }
-
-        function setSearchOpen(open) {
-          popover.style.display = open ? "block" : "none";
-          popover.setAttribute("aria-hidden", String(!open));
-          toggleBtn.setAttribute("aria-expanded", String(open));
-          if (open) {
-            input.focus();
-          }
-        }
-
-        toggleBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          setSearchOpen(!isOpen());
-        });
-
-        if (closeBtn) {
-          closeBtn.addEventListener("click", function (e) {
-            e.preventDefault();
-            setSearchOpen(false);
-          });
-        }
-
-        document.addEventListener("click", function (e) {
-          if (!isOpen()) return;
-          if (!popover.contains(e.target) && !toggleBtn.contains(e.target)) {
-            setSearchOpen(false);
-          }
-        });
-
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && isOpen()) {
-            setSearchOpen(false);
-          }
-        });
-      })();
-    </script>
   <% } %>
 
   <footer class="footer">
